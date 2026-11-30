@@ -62,3 +62,8 @@ Site público: Início, Seguros, Avaliações, Localização e Perguntas frequen
 ## V14 — Identidade visual e modos
 
 Logotipo horizontal oficial recuperado da imagem enviada, convertido em SVG por contorno, preto no modo claro e dourado no escuro. Os 12 temas agora têm paletas específicas em ambos os modos, incluindo cabeçalho, cartões, fundo, faixa, botões e rodapé. Menus, funcionalidades, APIs e banco de dados não foram alterados.
+
+
+## V15 — Recursos adicionais
+
+Perfil e troca de senha com senha atual, notificações persistentes quando status/resposta mudam, cadastro de apólices e impressão de resumos, pré-cotação, editor dos três banners Pexels, intensidade de animações, calendário de até 24 períodos, indicadores reais, CSV e impressão PDF, histórico das novas alterações administrativas, assistente de navegação, manifesto PWA com rede obrigatória, informações preliminares de privacidade. Nenhuma tabela antiga é apagada. O serviço de recuperação por e-mail, 2FA, permissões granulares de funcionários, upload de documentos/fotos e backup automático ainda requerem implementação/configuração e testes; não são simulados. Configure backups reais no provedor antes de produção.

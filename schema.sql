@@ -3,3 +3,30 @@ CREATE TABLE IF NOT EXISTS requests(id serial PRIMARY KEY,user_id int REFERENCES
 CREATE TABLE IF NOT EXISTS reviews(id serial PRIMARY KEY,user_id int REFERENCES users(id),rating int CHECK(rating BETWEEN 1 AND 5),comment text NOT NULL,approved boolean DEFAULT false,created_at timestamptz DEFAULT now());
 
 CREATE TABLE IF NOT EXISTS settings(key text PRIMARY KEY,value text NOT NULL);
+
+-- V15: additive migrations only.
+CREATE TABLE IF NOT EXISTS germax_policies(
+ id serial PRIMARY KEY,user_id int NOT NULL REFERENCES users(id),category text NOT NULL,
+ insurer text NOT NULL,policy_number text NOT NULL,starts_on date,ends_on date,
+ status text NOT NULL DEFAULT 'Ativa',notes text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS germax_notifications(
+ id serial PRIMARY KEY,user_id int NOT NULL REFERENCES users(id),request_id int REFERENCES requests(id),
+ message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),read_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS germax_notifications_user ON germax_notifications(user_id,id DESC);
+CREATE TABLE IF NOT EXISTS germax_audit(
+ id bigserial PRIMARY KEY,actor_id int REFERENCES users(id),action text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE OR REPLACE FUNCTION germax_request_notification() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF NEW.status IS DISTINCT FROM OLD.status OR NEW.response IS DISTINCT FROM OLD.response THEN
+ INSERT INTO germax_notifications(user_id,request_id,message)
+ VALUES(NEW.user_id,NEW.id,'Seu protocolo GER-'||lpad(NEW.id::text,6,'0')||' recebeu uma atualização: '||NEW.status);
+ END IF;
+ RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS germax_request_notification_trigger ON requests;
+CREATE TRIGGER germax_request_notification_trigger AFTER UPDATE ON requests FOR EACH ROW EXECUTE FUNCTION germax_request_notification();

@@ -71,8 +71,8 @@ const field=(n,t='text',label=n)=>`<label>${esc(label)}<input type="${t}" name="
 const form=(id,inside,button)=>`<form id="${id}">${inside}<button type="submit">${button}</button></form>`;
 const options=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 function message(t){for(const id of ['notice','adminNotice','sessionNotice'])if($(id))$(id).textContent=t;}
-const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos'};
-const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores'};
+const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação'};
+const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil'};
 let adminTab='painel';
 function tabMenu(items,role,active){
  return '<nav class="dashboard-menu" aria-label="'+(role==='admin'?'Menu administrativo':'Menu do cliente')+'">'+Object.entries(items).map(([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`).join('')+'</nav>';
@@ -125,6 +125,7 @@ async function api(path,method='GET',data){
 }
 async function loadConfig(){
  config=await api('config');paint(config.theme);
+ try{await loadPublicEnhancements();}catch(e){console.warn(e.message);}
  if(/^\d{10,15}$/.test(config.whatsapp)){const w=$('whatsapp');if(w){w.href='https://wa.me/'+config.whatsapp;w.hidden=false;}document.querySelectorAll('.slide-secondary').forEach(a=>a.href='https://wa.me/'+config.whatsapp);}
 }
 function bind(id,fn){const el=$(id);if(!el)return;el.onsubmit=async e=>{e.preventDefault();try{await fn(Object.fromEntries(new FormData(el)));}catch(err){message(err.message);}};}
@@ -166,7 +167,7 @@ function renderReviews(reviews){
  $('reviews').innerHTML=visible.map(r=>`<article class="tile review-card"><div class="review-stars" aria-label="${r.rating} de 5 estrelas">${'★'.repeat(r.rating)}<span>${'☆'.repeat(5-r.rating)}</span></div><p>${esc(r.comment)}</p><div class="review-author"><span class="avatar" aria-hidden="true">${esc(String(r.name||'Cliente').slice(0,1).toUpperCase())}</span><div><strong>${esc(r.name||'Cliente')}</strong><small>${r.created_at?esc(new Date(r.created_at).toLocaleDateString('pt-BR')):''}</small></div></div></article>`).join('')||'<p class="empty-reviews">Nenhuma avaliação publicada ainda.</p>';
 }
 function requestCards(req,admin=false){
- return req.map(r=>`<article class="tile"><strong>GER-${String(r.id).padStart(6,'0')} • ${esc(r.kind)} • ${esc(r.category)}</strong>${admin?'<p>Cliente: '+esc(r.name)+'</p>':''}<p>${esc(r.description)}</p><p>Status: ${esc(r.status)}</p><p>Resposta: ${esc(r.response)}</p>${admin?form('req'+r.id,`<label>Status<select name="status">${statuses.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></label><label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label><label>Resposta<textarea name="response">${esc(r.response)}</textarea></label>`,'Salvar'):''}</article>`).join('')||'<p class="empty-reviews">Nenhum registro encontrado.</p>';
+ return req.map(r=>`<article class="tile"><strong>GER-${String(r.id).padStart(6,'0')} • ${esc(r.kind)} • ${esc(r.category)}</strong>${admin?'<p>Cliente: '+esc(r.name)+'</p>':''}<p>${esc(r.description)}</p><p>Status: ${esc(r.status)}</p>${admin?'':protocolTimeline(r.status)}<p>Resposta: ${esc(r.response)}</p>${admin?form('req'+r.id,`<label>Status<select name="status">${statuses.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></label><label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label><label>Resposta<textarea name="response">${esc(r.response)}</textarea></label>`,'Salvar'):''}</article>`).join('')||'<p class="empty-reviews">Nenhum registro encontrado.</p>';
 }
 async function refresh(){
  me=await api('me');syncAccess();
@@ -180,12 +181,12 @@ async function refresh(){
    const [clients,reviews]=await Promise.all([api('clients'),api('reviews')]);
    adminTab=adminFromHash()||adminTab;
    const quotes=req.filter(x=>x.kind==='Cotacao'),assists=req.filter(x=>x.kind==='Assistencia');
-   body+=panel('painel','<h3>Visão geral</h3><div class="grid">'+[['Clientes',clients.length],['Cotações',quotes.length],['Assistências',assists.length],['Avaliações',reviews.length]].map(([n,v])=>`<div class="tile"><p>${n}</p><h2>${v}</h2></div>`).join('')+'</div>');
+   body+=panel('painel','<h3>Visão geral</h3><div class="grid">'+[['Clientes',clients.length],['Cotações',quotes.length],['Assistências',assists.length],['Avaliações',reviews.length]].map(([n,v])=>`<div class="tile"><p>${n}</p><h2>${v}</h2></div>`) .join('')+'</div>'+dashboardMetrics(req,reviews));
    body+=panel('clientes','<h3>Clientes cadastrados</h3>'+(clients.map(c=>`<article class="tile"><strong>${esc(c.name)}</strong><p>${esc(c.email)}</p></article>`).join('')||'<p>Nenhum cliente cadastrado.</p>'));
    body+=panel('cotacoes','<h3>Cotações</h3>'+requestCards(quotes,true));
    body+=panel('assistencias','<h3>Assistências</h3>'+requestCards(assists,true));
    body+=panel('moderacao','<h3>Moderar avaliações</h3>'+(reviews.map(r=>`<div class="tile"><strong>${esc(r.name)} — ${r.rating}/5</strong><p>${esc(r.comment)}</p><button type="button" data-review="${r.id}" data-approved="${!r.approved}">${r.approved?'Ocultar':'Aprovar'}</button></div>`).join('')||'<p>Nenhuma avaliação.</p>'));
-   body+=panel('temas',form('themeForm',`<h3>Personalização do site</h3><label>Tema visual<select name="theme" id="themeSelect">${Object.entries(names).map(([k,n])=>`<option value="${k}" ${k===config.baseTheme?'selected':''}>${n}</option>`).join('')}</select></label><p>Selecione para visualizar. Salve para publicar.</p>`,'Salvar tema')+'<button type="button" id="cancelPreview">Cancelar prévia</button>');
+   body+=panel('temas',form('themeForm',`<h3>Personalização do site</h3><label>Tema visual<select name="theme" id="themeSelect">${Object.entries(names).map(([k,n])=>`<option value="${k}" ${k===config.baseTheme?'selected':''}>${n}</option>`).join('')}</select></label><p>Selecione para visualizar. Salve para publicar.</p>`,'Salvar tema')+'<button type="button" id="cancelPreview">Cancelar prévia</button>'+intensityForm());
    body+=panel('agendamento',scheduleForm());
    body+=panel('contato',contactForm());
    body+=panel('administradores',form('newAdmin','<h3>Cadastrar administrador autorizado</h3>'+field('name','text','Nome')+field('email','email','E-mail')+field('password','password','Senha (mínimo 12 caracteres)'),'Cadastrar administrador'));
@@ -197,9 +198,11 @@ async function refresh(){
  }
  const host=$(role==='admin'?'adminAccount':'account');
  const active=role==='admin'?adminTab:clientTab;
+ body+=await extraPanels(role,req); 
  host.innerHTML=welcome+'<div class="dashboard-layout">'+tabMenu(role==='admin'?adminTabs:clientTabs,role,active)+'<div class="dashboard-content">'+body+'</div></div>';
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.onclick=()=>{message('');if(role==='admin'&&adminTab==='temas'&&b.dataset.dashboardTab!=='temas')paint(config.theme);selectDashboard(role,b.dataset.dashboardTab,true);});
  selectDashboard(role,active);
+ wireExtraPanels(role);
  if(role==='admin'){
    bind('newAdmin',async d=>{await api('admins','POST',d);$('newAdmin').reset();message('Administrador cadastrado.');});
    bind('themeForm',async d=>{await api('theme','PATCH',d);await loadConfig();message('Tema publicado.');});
@@ -214,7 +217,7 @@ async function refresh(){
    bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação publicada! Ela já está disponível na página de avaliações.');});
  }
 }
-if($('services'))$('services').innerHTML=categories.map(c=>`<article class="tile"><h3>${c}</h3><p>Consulte opções e condições com a equipe.</p><a class="button" href="conta.html#solicitacoes" target="_blank" rel="noopener">Solicitar</a></article>`).join('');
+if($('services'))renderServiceCards();
 if(location.protocol==='file:'){
  if($('account'))showAccess();
  message('Para fazer cadastro ou login, use o endereço publicado no Render.');

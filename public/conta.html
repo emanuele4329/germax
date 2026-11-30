@@ -6,11 +6,15 @@
   <title>
    Minha conta | GERMAX
   </title>
-  <link href="style.css?v=14" rel="stylesheet"/>
-  <script defer="" src="appearance.js?v=14">
+  <link href="style.css?v=15" rel="stylesheet"/>
+  <script defer="" src="appearance.js?v=15">
   </script>
-  <script defer="" src="app.js?v=14"></script>
-  <script defer src="menu.js?v=14"></script>
+  <script defer src="enhancements.js?v=15"></script>
+  <script defer="" src="app.js?v=15"></script>
+  <script defer src="menu.js?v=15"></script>
+ <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#151515">
+  <script defer src="extras.js?v=15"></script>
  </head>
  <body>
   <header>
@@ -80,11 +84,13 @@
   <footer>
    GERMAX • Administradora de Seguros
    <span>
-    Projeto digital — dados institucionais a confirmar
+    Projeto digital — dados institucionais a confirmar · <a href="privacidade.html">Privacidade</a> · <button type="button" id="installApp" hidden>Instalar GERMAX</button>
    </span>
   </footer>
   <a class="floating" href="https://wa.me/5566984261760" id="whatsapp" rel="noopener noreferrer" target="_blank">
    WhatsApp
   </a>
+ <button class="assistant-toggle" id="assistantToggle" type="button" aria-expanded="false" aria-controls="assistantPanel">Assistente GERMAX</button>
+  <aside class="assistant-panel" id="assistantPanel" hidden aria-label="Assistente GERMAX"><h3>Como podemos ajudar?</h3><p>Assistente de navegação. Escolha uma opção abaixo.</p><a class="button" href="conta.html#simulador">Solicitar cotação</a><a class="button" href="index.html#seguros">Conhecer seguros</a><a class="button" href="conta.html#protocolos">Acompanhar atendimento</a><a class="button" id="assistantContact" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">Falar com a equipe</a><button type="button" id="closeAssistant">Fechar</button></aside>
  </body>
 </html>

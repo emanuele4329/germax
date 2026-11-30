@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import {installExtensions} from './extensions.js';
 import { fileURLToPath } from 'node:url'; import { existsSync } from 'node:fs'; import path from 'node:path';
 import express from 'express'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import session from 'express-session'; import connectPg from 'connect-pg-simple'; import helmet from 'helmet'; import {rateLimit} from 'express-rate-limit'; import {readFile} from 'node:fs/promises';
 const publicDir=fileURLToPath(new URL('./public/',import.meta.url)); const home=path.join(publicDir,'index.html'); if(!existsSync(home))throw Error('Arquivo public/index.html ausente');
@@ -17,7 +18,9 @@ app.get('/api/config',wrap(async(q,s)=>{
  const baseTheme=await setting('theme')||'original';
  let schedule=null;try{schedule=JSON.parse(await setting('schedule')||'null');}catch{}
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Cuiaba'}).format(new Date());
- const theme=schedule&&today>=schedule.start&&today<=schedule.end&&themeNames.includes(schedule.theme)?schedule.theme:baseTheme;
+ let calendar=[];try{calendar=JSON.parse(await setting('calendar')||'[]');}catch{}
+ const active=Array.isArray(calendar)?calendar.find(e=>e&&themeNames.includes(e.theme)&&today>=e.start&&today<=e.end):null;
+ const theme=schedule&&today>=schedule.start&&today<=schedule.end&&themeNames.includes(schedule.theme)?schedule.theme:active?.theme||baseTheme;
  s.set('Cache-Control','no-store');s.json({theme,baseTheme,schedule,whatsapp:await setting('whatsapp')||process.env.WHATSAPP_NUMBER||'5566984261760'});
 }));
 app.patch('/api/theme',admin,wrap(async(q,s)=>{
@@ -52,4 +55,5 @@ app.get('/api/reviews',wrap(async(q,s)=>{
 app.post('/api/reviews',auth,wrap(async(q,s)=>{if(q.session.user.role!=='client')return s.status(403).json({error:'Avaliações são exclusivas de clientes'});let {rating,comment,publicConsent}=q.body;if(!Number.isInteger(rating)||rating<1||rating>5||!str(comment)||publicConsent!=='on')return s.status(400).json({error:'Informe nota, comentário e confirme a publicação'});await pool.query('INSERT INTO reviews(user_id,rating,comment,approved) VALUES($1,$2,$3,true)',[q.session.user.id,rating,comment.trim()]);s.status(201).json({ok:true,published:true});}));
 app.patch('/api/reviews/:id',admin,wrap(async(q,s)=>{await pool.query('UPDATE reviews SET approved=$1 WHERE id=$2',[q.body.approved===true,q.params.id]);s.json({ok:true});}));
 app.get('/api/clients',admin,wrap(async(q,s)=>s.json((await pool.query("SELECT id,name,email FROM users WHERE role='client' ORDER BY id DESC")).rows)));
+installExtensions(app,pool,{wrap,auth,admin,setting,setSetting});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Email ja cadastrado':'Falha no servidor'});});app.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('GERMAX online'));
