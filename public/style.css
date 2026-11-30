@@ -245,4 +245,18 @@ footer span{color:var(--muted)}
 .menu-search input{width:100%;font-size:14px}.accessibility-menu{max-width:300px;margin:12px auto}.accessibility-menu label{color:var(--ink)}.accessibility-menu summary{cursor:pointer}
 :root[data-font=large] main{font-size:1.15em}:root[data-font=large] main input,:root[data-font=large] main button,:root[data-font=large] main textarea,:root[data-font=large] main select{font-size:1em}
 :root[data-reduce=yes] #decorations{display:none}:root[data-reduce=yes] .slide-content,:root[data-reduce=yes] .brand img{animation:none!important}
-.site-menu{flex-wrap:wrap;max-width:650px}
+
+/* V17: visual V15 preservado; funções novas em menus recolhíveis. */
+.footer-more{max-width:450px;margin:8px auto 0;padding:0;border:0;background:transparent;color:var(--muted);font-size:13px;text-align:center}
+.footer-more>summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.footer-more-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:12px 0}
+.footer-more-links a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.footer-more .accessibility-menu{margin:8px auto;text-align:left;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.dashboard-menu .dashboard-more{padding:0;margin:0;border:0;background:transparent;color:var(--ink);min-width:0}
+.dashboard-menu .dashboard-more>summary{padding:12px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.dashboard-menu .dashboard-more>summary:hover{background:var(--banner-bg)}
+.dashboard-menu .dashboard-more-items{display:flex;flex-direction:column;gap:5px;padding-top:5px}
+.dashboard-menu .dashboard-more-items button{width:100%}
+.dashboard-menu .menu-search{padding:4px 8px;font-size:12px}
+.dashboard-menu .menu-search input{margin:4px 0 8px}
+@media(max-width:900px){.dashboard-menu .dashboard-more{grid-column:1/-1}.dashboard-menu .dashboard-more-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.dashboard-menu .menu-search{grid-column:1/-1}}

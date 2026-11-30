@@ -75,8 +75,14 @@ function message(t){for(const id of ['notice','adminNotice','sessionNotice'])if(
 const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação',carteira:'Carteirinha digital',chat:'Chat de atendimento',renovacoes:'Vencimentos',agenda:'Agendamento presencial'};
 const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil',chat:'Chat de atendimento',renovacoes:'Renovações',agenda:'Agenda presencial',comercial:'Gestão comercial',paginas:'Páginas institucionais'};
 let adminTab='painel';
+const originalClientKeys=Object.keys({solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação'});
+const originalAdminKeys=Object.keys({painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil'});
 function tabMenu(items,role,active){
- return '<nav class="dashboard-menu" aria-label="'+(role==='admin'?'Menu administrativo':'Menu do cliente')+'"><label class="menu-search">Buscar no menu<input type="search" id="dashboardSearch" placeholder="Pesquisar função" aria-label="Pesquisar função"></label>'+Object.entries(items).map(([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`).join('')+'</nav>';
+ const original=role==='admin'?originalAdminKeys:originalClientKeys;
+ const button=([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`;
+ const primary=Object.entries(items).filter(([key])=>original.includes(key)).map(button).join('');
+ const additional=Object.entries(items).filter(([key])=>!original.includes(key)).map(button).join('');
+ return '<nav class="dashboard-menu" aria-label="'+(role==='admin'?'Menu administrativo':'Menu do cliente')+'">'+primary+'<details class="dashboard-more" '+(!original.includes(active)?'open':'')+'><summary>Mais opções</summary><div class="dashboard-more-items"><label class="menu-search">Buscar no menu<input type="search" id="dashboardSearch" placeholder="Pesquisar função" aria-label="Pesquisar função"></label>'+additional+'</div></details></nav>';
 }
 function panel(key,content){return `<section class="dashboard-panel" data-dashboard-panel="${key}" hidden>${content}</section>`;}
 function selectDashboard(role,tab,updateUrl=false){
@@ -87,6 +93,7 @@ function selectDashboard(role,tab,updateUrl=false){
  const host=$(role==='admin'?'adminAccount':'account');if(!host)return;
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.dashboardTab===tab?'page':'false'));
  host.querySelectorAll('[data-dashboard-panel]').forEach(p=>{p.hidden=p.dataset.dashboardPanel!==tab;});
+ const selected=host.querySelector('[data-dashboard-tab][aria-current="page"]');const extra=selected?.closest('.dashboard-more');if(extra)extra.open=true;
  if(tab==='chat')refreshChat().catch(e=>message(e.message));
 }
 function selectClientTab(tab,updateUrl=false){selectDashboard('client',tab,updateUrl);}

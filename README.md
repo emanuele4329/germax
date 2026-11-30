@@ -72,3 +72,8 @@ Perfil e troca de senha com senha atual, notificações persistentes quando stat
 ## V16 — Relacionamento e gestão
 
 Chat por protocolo com autorização por conta e atualização a cada 10 segundos enquanto aberto; notificações de resposta; identificação digital imprimível (não comprova cobertura); vencimentos consultados sob demanda; agendamento presencial sujeito a confirmação; contratação e comissão registradas por cotação; páginas institucionais editáveis em texto; pesquisa do menu administrativo/cliente; acessibilidade; seis novas campanhas em ambos os modos. Migrações aditivas. Não inclui envio externo de lembretes, QR Code, upload de fotos/documentos, autenticação em dois fatores, recuperação de senha por e-mail, backups automáticos ou funções de manutenção. Não há dados institucionais fictícios.
+
+
+## V17 — Preservação visual da V15
+
+Cabeçalho e navegação principal restaurados exatamente da V15 (com favicon). As quatro páginas institucionais novas e acessibilidade ficam no menu recolhível Mais opções do rodapé. Os botões antigos dos painéis permanecem na ordem original; funções V16 e busca ficam em Mais opções no menu lateral. Paletas, APIs, banco, dados e recursos V16 preservados.
