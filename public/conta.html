@@ -6,10 +6,10 @@
   <title>
    Minha conta | GERMAX
   </title>
-  <link href="style.css" rel="stylesheet"/>
+  <link href="style.css?v=8" rel="stylesheet"/>
   <script defer="" src="appearance.js">
   </script>
-  <script defer="" src="app.js">
+  <script defer="" src="app.js?v=8">
   </script>
  </head>
  <body>
@@ -43,7 +43,8 @@
   <div class="season" hidden="" id="season">
   </div>
   <main>
-   <section class="account-intro">
+   <p id="accountLoading" class="account-loading" role="status">Verificando sua conta...</p>
+   <section class="account-intro" hidden>
     <h1>
      Minha conta
     </h1>
@@ -59,7 +60,7 @@
      </a>
     </div>
    </section>
-   <section id="conta">
+   <section id="conta" hidden>
     <h2>
      Área do cliente
     </h2>
@@ -71,7 +72,7 @@
     <p id="notice" role="status">
     </p>
    </section>
-   <section id="administracao">
+   <section id="administracao" hidden>
     <h2>
      Área do administrador
     </h2>

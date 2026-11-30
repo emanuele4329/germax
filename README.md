@@ -42,3 +42,8 @@ Entre como administrador, na área do cliente. Selecione um tema para prévia e 
 Acesse Minha conta / Cadastro no canto superior direito. A pagina conta.html abre em nova aba, com acessos de cliente e administrador. O banco existente permanece o mesmo.
 
 Atualização direta via GitHub: páginas de conta e cadastro, painéis de cliente/admin, oito temas, agendamento e WhatsApp. As imagens logo-claro/logo-escuro reutilizam temporariamente o logo.png existente no repositório.
+
+
+## V8 — Área autenticada e página inicial
+
+Após login, apenas o painel da função autenticada aparece. O seletor de acesso volta ao sair. Novas avaliações são gravadas no PostgreSQL com publicação imediata após confirmação do cliente; o administrador pode ocultá-las. Avaliações antigas não publicadas continuam ocultas para não desfazer moderação anterior. Fotos ilustrativas externas do Pexels: [família, August de Richelieu](https://www.pexels.com/photo/happy-family-sitting-on-a-couch-4260639/), [viagem, Atlantic Ambience](https://www.pexels.com/photo/family-sitting-on-car-back-12932548/), [casa, Mingyang LIU](https://www.pexels.com/photo/modern-suburban-home-with-lush-landscaping-33350019/). As imagens são ilustrativas, não retratam clientes da GERMAX. O carrossel tem fallback de fundo, controles e pausa. Imagens dependem do CDN do Pexels.

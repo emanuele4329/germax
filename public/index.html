@@ -6,11 +6,11 @@
   <title>
    GERMAX | Administradora de Seguros
   </title>
-  <link href="style.css" rel="stylesheet"/>
+  <link href="style.css?v=8" rel="stylesheet"/>
   <script defer="" src="appearance.js">
   </script>
-  <script defer="" src="app.js">
-  </script>
+  <script defer="" src="app.js?v=8"></script>
+  <script defer src="carousel.js?v=8"></script>
  </head>
  <body>
   <header>
@@ -33,7 +33,7 @@
     <button aria-pressed="false" id="modeToggle" type="button">
      Modo escuro
     </button>
-    <a class="button account-link" href="conta.html" rel="noopener" target="_blank">
+    <a id="homeAccountLink" class="button account-link" href="conta.html" rel="noopener" target="_blank">
      Minha conta / Cadastro
     </a>
    </div>
@@ -43,22 +43,23 @@
   <div class="season" hidden="" id="season">
   </div>
   <main>
-   <section class="hero" id="inicio">
-    <div>
-     <p class="eyebrow">
-      PROTEÇÃO • CONFIANÇA • CUIDADO
-     </p>
-     <h1>
-      Proteja o que realmente importa.
-     </h1>
-     <p>
-      Encontre soluções de seguros e acompanhe suas solicitações em um só lugar.
-     </p>
-     <a class="button" href="conta.html#conta" rel="noopener" target="_blank">
-      Solicitar cotação
-     </a>
-    </div>
-   </section>
+   <section class="hero-carousel" id="inicio" aria-roledescription="carrossel" aria-label="Soluções GERMAX">
+  <div class="hero-slides">
+    <article class="hero-slide active"  aria-label="1 de 3">
+      <img class="slide-photo" src="https://images.pexels.com/photos/4260639/pexels-photo-4260639.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Família reunida no sofá de casa" fetchpriority="high" referrerpolicy="no-referrer">
+      <div class="slide-content"><p class="eyebrow">SEGUROS PARA SUA FAMÍLIA</p><h1>Proteja o que realmente importa.</h1><p>Cuidado, confiança e soluções de proteção para cada etapa da vida.</p><div class="slide-actions"><a class="button" href="conta.html#conta" rel="noopener" target="_blank">Solicitar cotação</a><a class="slide-secondary" href="https://wa.me/5566984261760" rel="noopener noreferrer" target="_blank">Fale com a GERMAX</a></div></div>
+    </article>
+<article class="hero-slide" hidden aria-label="2 de 3">
+      <img class="slide-photo" src="https://images.pexels.com/photos/12932548/pexels-photo-12932548.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Família junto ao carro durante uma viagem" loading="lazy" referrerpolicy="no-referrer">
+      <div class="slide-content"><p class="eyebrow">SEGURO AUTO</p><h2>Mais tranquilidade em cada caminho.</h2><p>Conheça opções de proteção para seu veículo e viaje com mais segurança.</p><div class="slide-actions"><a class="button" href="conta.html#conta" rel="noopener" target="_blank">Solicitar cotação</a><a class="slide-secondary" href="https://wa.me/5566984261760" rel="noopener noreferrer" target="_blank">Fale com a GERMAX</a></div></div>
+    </article>
+<article class="hero-slide" hidden aria-label="3 de 3">
+      <img class="slide-photo" src="https://images.pexels.com/photos/33350019/pexels-photo-33350019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Casa residencial com jardim e garagem" loading="lazy" referrerpolicy="no-referrer">
+      <div class="slide-content"><p class="eyebrow">SEGURO RESIDENCIAL</p><h2>Seu lar merece cuidado.</h2><p>Converse com nossa equipe sobre soluções de proteção para seu patrimônio.</p><div class="slide-actions"><a class="button" href="conta.html#conta" rel="noopener" target="_blank">Solicitar cotação</a><a class="slide-secondary" href="https://wa.me/5566984261760" rel="noopener noreferrer" target="_blank">Fale com a GERMAX</a></div></div>
+    </article>
+  </div>
+  <div class="carousel-controls" aria-label="Controles do carrossel"><button id="slidePrev" type="button" aria-label="Foto anterior">‹</button><div class="carousel-dots"><button type="button" data-slide="0" aria-label="Mostrar foto 1" aria-current="true"></button><button type="button" data-slide="1" aria-label="Mostrar foto 2" aria-current="false"></button><button type="button" data-slide="2" aria-label="Mostrar foto 3" aria-current="false"></button></div><button id="slideNext" type="button" aria-label="Próxima foto">›</button><button id="slidePause" type="button" aria-label="Pausar apresentação">Ⅱ</button></div>
+</section>
    <section id="seguros">
     <p class="eyebrow">
      SOLUÇÕES
@@ -73,9 +74,9 @@
     </div>
    </section>
    <section id="avaliacoes">
-    <h2>
-     Experiências dos clientes
-    </h2>
+    <p class="eyebrow">AVALIAÇÕES REAIS</p>
+    <h2>Experiências dos clientes</h2>
+    <p id="reviewSummary" class="review-summary" role="status">Carregando avaliações...</p>
     <a class="button" href="conta.html#conta" rel="noopener" target="_blank">
      Deixar minha avaliação
     </a>

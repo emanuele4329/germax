@@ -25,11 +25,24 @@ async function api(path,method='GET',data){
 }
 async function loadConfig(){
  config=await api('config');paint(config.theme);
- const w=$('whatsapp');if(w&&/^\d{10,15}$/.test(config.whatsapp)){w.href='https://wa.me/'+config.whatsapp;w.hidden=false;}
+ if(/^\d{10,15}$/.test(config.whatsapp)){const w=$('whatsapp');if(w){w.href='https://wa.me/'+config.whatsapp;w.hidden=false;}document.querySelectorAll('.slide-secondary').forEach(a=>a.href='https://wa.me/'+config.whatsapp);}
 }
 function bind(id,fn){const el=$(id);if(!el)return;el.onsubmit=async e=>{e.preventDefault();try{await fn(Object.fromEntries(new FormData(el)));}catch(err){message(err.message);}};}
+function syncAccess(){
+ const intro=document.querySelector('.account-intro'),tabs=document.querySelector('.account-tabs'),client=$('conta'),admin=$('administracao');
+ const accountLink=$('homeAccountLink');
+ if(accountLink)accountLink.textContent=me?'Minha conta':'Minha conta / Cadastro';
+ if(!intro)return;
+ intro.hidden=!!me;
+ const adminView=me?me.role==='admin':location.hash==='#administracao';
+ client.hidden=adminView;admin.hidden=!adminView;
+ if(tabs)tabs.querySelectorAll('a').forEach(a=>{const active=a.hash===(adminView?'#administracao':'#conta');if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ const loading=$('accountLoading');if(loading)loading.hidden=true;
+}
+window.addEventListener('hashchange',syncAccess);
 function showAccess(){
  if(!$('account')||!$('adminAccount'))return;
+ syncAccess();
  if(me){$('account').innerHTML=me.role==='client'?'<p>Carregando seus dados...</p>':'<p>Você está conectado como administrador.</p>';$('adminAccount').innerHTML=me.role==='admin'?'<p>Carregando painel...</p>':'<p>Você está conectado como cliente.</p>';return;}
  const base=field('email','email','E-mail')+field('password','password','Senha');
  $('account').innerHTML=`<div class="client-access"><div id="loginView">${form('clientLogin','<h3>Entrar na minha conta</h3>'+base,'Entrar')}<p class="access-switch">Não tem uma conta? <button type="button" class="text-button" id="showRegister">Cadastre-se</button></p></div><div id="registerView" hidden>${form('register','<h3>Criar minha conta</h3>'+field('name','text','Nome completo')+base,'Criar conta')}<p class="access-switch">Já tem uma conta? <button type="button" class="text-button" id="showLogin">Entrar</button></p></div></div>`;
@@ -43,10 +56,17 @@ function scheduleForm(){
  const s=config.schedule;
  return form('appearanceForm',`<h3>Contato e agendamento</h3><label>WhatsApp com DDI e DDD<input name="whatsapp" required value="${esc(config.whatsapp)}"></label><label class="check"><input type="checkbox" name="enabled" ${s?'checked':''}> Ativar agendamento</label><label>Tema agendado<select name="scheduledTheme">${Object.entries(names).map(([key,n])=>`<option value="${key}" ${s?.theme===key?'selected':''}>${n}</option>`).join('')}</select></label><label>Início<input type="date" name="start" value="${esc(s?.start)}"></label><label>Fim<input type="date" name="end" value="${esc(s?.end)}"></label><small>Fuso horário: Mato Grosso. O tema manual retorna após o período.</small>`,'Salvar contato e agendamento');
 }
+function renderReviews(reviews){
+ if(!$('reviews'))return;
+ const visible=reviews.filter(x=>x.approved);
+ const score=$('reviewSummary');
+ if(score)score.textContent=visible.length?(visible.reduce((sum,x)=>sum+x.rating,0)/visible.length).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 · '+visible.length+(visible.length===1?' avaliação':' avaliações'):'Seja o primeiro a compartilhar sua experiência.';
+ $('reviews').innerHTML=visible.map(r=>`<article class="tile review-card"><div class="review-stars" aria-label="${r.rating} de 5 estrelas">${'★'.repeat(r.rating)}<span>${'☆'.repeat(5-r.rating)}</span></div><p>${esc(r.comment)}</p><div class="review-author"><span class="avatar" aria-hidden="true">${esc(String(r.name||'Cliente').slice(0,1).toUpperCase())}</span><div><strong>${esc(r.name||'Cliente')}</strong><small>${r.created_at?esc(new Date(r.created_at).toLocaleDateString('pt-BR')):''}</small></div></div></article>`).join('')||'<p class="empty-reviews">Nenhuma avaliação publicada ainda.</p>';
+}
 async function refresh(){
- me=await api('me');
+ me=await api('me');syncAccess();
  const reviews=await api('reviews');
- if($('reviews'))$('reviews').innerHTML=reviews.filter(x=>x.approved).map(r=>`<article class="tile"><strong>${'★'.repeat(r.rating)}</strong><p>${esc(r.comment)}</p><small>${esc(r.name)}</small></article>`).join('')||'<p>Nenhuma avaliação publicada.</p>';
+ renderReviews(reviews);
  if(!$('account'))return;
  if(!me){showAccess();return;}
  const req=await api('requests');
@@ -62,7 +82,7 @@ async function refresh(){
    html+='<h3>Moderar avaliações</h3>'+reviews.map(r=>`<div class="tile">${esc(r.comment)} (${r.rating}/5) <button type="button" data-review="${r.id}" data-approved="${!r.approved}">${r.approved?'Ocultar':'Aprovar'}</button></div>`).join('');
  }else{
    html+=form('request','<h3>Nova solicitação</h3><label>Tipo<select name="kind">'+options(['Cotacao','Assistencia'])+'</select></label><label>Categoria<select name="category">'+options(categories)+'</select></label><label>Descrição<textarea name="description" required></textarea></label>','Enviar solicitação');
-   html+=form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" required></textarea></label>','Enviar avaliação');
+   html+=form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Sua nota, comentário e primeiro nome serão publicados no site. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação');
  }
  html+='<h3>Solicitações e protocolos</h3>'+req.map(r=>`<article class="tile"><strong>GER-${String(r.id).padStart(6,'0')} • ${esc(r.kind)} • ${esc(r.category)}</strong><p>${esc(r.description)}</p><p>Status: ${esc(r.status)}</p><p>Resposta: ${esc(r.response)}</p>${me.role==='admin'?form('req'+r.id,`<label>Status<select name="status">${statuses.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></label><label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label><label>Resposta<textarea name="response">${esc(r.response)}</textarea></label>`,'Salvar'):''}</article>`).join('');
  $(me.role==='admin'?'adminAccount':'account').innerHTML=html;
@@ -77,10 +97,15 @@ async function refresh(){
    document.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{await api('reviews/'+b.dataset.review,'PATCH',{approved:b.dataset.approved==='true'});await refresh();});
  }else{
    bind('request',async d=>{const r=await api('requests','POST',d);await refresh();message('Solicitação registrada: GER-'+String(r.id).padStart(6,'0'));});
-   bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});await refresh();message('Avaliação enviada para moderação.');});
+   bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});await refresh();message('Avaliação publicada! Ela já está disponível na página inicial.');});
  }
 }
 if($('services'))$('services').innerHTML=categories.map(c=>`<article class="tile"><h3>${c}</h3><p>Consulte opções e condições com a equipe.</p><a class="button" href="conta.html#conta" target="_blank" rel="noopener">Solicitar</a></article>`).join('');
-if($('account'))showAccess();
-if(location.protocol==='file:')message('Para fazer cadastro ou login, use o endereço publicado no Render.');
-else loadConfig().then(refresh).catch(e=>message(e.message));
+if(location.protocol==='file:'){
+ if($('account'))showAccess();
+ message('Para fazer cadastro ou login, use o endereço publicado no Render.');
+}else{
+ loadConfig().catch(e=>console.warn(e.message));
+ refresh().catch(e=>{const loading=$('accountLoading');if(loading)loading.textContent=e.message;else if($('reviews'))$('reviews').textContent=e.message;message(e.message);});
+ if($('reviews'))document.addEventListener('visibilitychange',()=>{if(!document.hidden)api('reviews').then(renderReviews).catch(()=>{});});
+}
