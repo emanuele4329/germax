@@ -6,10 +6,10 @@
   <title>
    Minha conta | GERMAX
   </title>
-  <link href="style.css?v=8" rel="stylesheet"/>
+  <link href="style.css?v=9" rel="stylesheet"/>
   <script defer="" src="appearance.js">
   </script>
-  <script defer="" src="app.js?v=8">
+  <script defer="" src="app.js?v=9">
   </script>
  </head>
  <body>
@@ -36,12 +36,14 @@
     <a class="button account-link" href="index.html" rel="noopener">
      Voltar ao site
     </a>
+    <button id="headerLogout" class="header-logout" type="button" hidden>Sair da conta</button>
    </div>
   </header>
   <div aria-hidden="true" id="decorations">
   </div>
   <div class="season" hidden="" id="season">
   </div>
+  <p id="sessionNotice" class="session-notice" role="status"></p>
   <main>
    <p id="accountLoading" class="account-loading" role="status">Verificando sua conta...</p>
    <section class="account-intro" hidden>

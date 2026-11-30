@@ -47,3 +47,8 @@ Atualização direta via GitHub: páginas de conta e cadastro, painéis de clien
 ## V8 — Área autenticada e página inicial
 
 Após login, apenas o painel da função autenticada aparece. O seletor de acesso volta ao sair. Novas avaliações são gravadas no PostgreSQL com publicação imediata após confirmação do cliente; o administrador pode ocultá-las. Avaliações antigas não publicadas continuam ocultas para não desfazer moderação anterior. Fotos ilustrativas externas do Pexels: [família, August de Richelieu](https://www.pexels.com/photo/happy-family-sitting-on-a-couch-4260639/), [viagem, Atlantic Ambience](https://www.pexels.com/photo/family-sitting-on-car-back-12932548/), [casa, Mingyang LIU](https://www.pexels.com/photo/modern-suburban-home-with-lush-landscaping-33350019/). As imagens são ilustrativas, não retratam clientes da GERMAX. O carrossel tem fallback de fundo, controles e pausa. Imagens dependem do CDN do Pexels.
+
+
+## V9 — Navegação da conta
+
+O cliente autenticado acessa Nova solicitação, Avaliar atendimento e Meus protocolos em abas independentes. O botão Sair da conta aparece no cabeçalho da página inicial e da conta, para clientes e administradores. O logout encerra a sessão no servidor e remove o cookie. A publicação de avaliações e o banco existente são preservados.
