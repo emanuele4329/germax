@@ -30,3 +30,21 @@ END;
 $$;
 DROP TRIGGER IF EXISTS germax_request_notification_trigger ON requests;
 CREATE TRIGGER germax_request_notification_trigger AFTER UPDATE ON requests FOR EACH ROW EXECUTE FUNCTION germax_request_notification();
+
+-- V16 additive tables
+CREATE TABLE IF NOT EXISTS germax_chat(
+ id bigserial PRIMARY KEY,request_id int NOT NULL REFERENCES requests(id),
+ sender_id int NOT NULL REFERENCES users(id),sender_role text NOT NULL,
+ body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS germax_chat_request ON germax_chat(request_id,id);
+CREATE TABLE IF NOT EXISTS germax_appointments(
+ id serial PRIMARY KEY,user_id int NOT NULL REFERENCES users(id),requested_at timestamp NOT NULL,
+ reason text NOT NULL,status text NOT NULL DEFAULT 'Pendente',created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS germax_confirmed_appointment ON germax_appointments(requested_at) WHERE status='Confirmado';
+CREATE TABLE IF NOT EXISTS germax_sales(
+ id serial PRIMARY KEY,request_id int NOT NULL UNIQUE REFERENCES requests(id),
+ amount_cents bigint NOT NULL CHECK(amount_cents>=0),commission_cents bigint NOT NULL CHECK(commission_cents>=0),
+ sold_on date NOT NULL,created_at timestamptz NOT NULL DEFAULT now()
+);

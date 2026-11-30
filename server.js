@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import {installExtensions} from './extensions.js';
+import {installMore} from './more.js';
 import { fileURLToPath } from 'node:url'; import { existsSync } from 'node:fs'; import path from 'node:path';
 import express from 'express'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import session from 'express-session'; import connectPg from 'connect-pg-simple'; import helmet from 'helmet'; import {rateLimit} from 'express-rate-limit'; import {readFile} from 'node:fs/promises';
 const publicDir=fileURLToPath(new URL('./public/',import.meta.url)); const home=path.join(publicDir,'index.html'); if(!existsSync(home))throw Error('Arquivo public/index.html ausente');
@@ -11,7 +12,7 @@ app.set('trust proxy',1); app.use(helmet({contentSecurityPolicy:{directives:{img
 app.use('/api',(q,s,n)=>{s.set('Cache-Control','no-store');n();});app.use('/api',rateLimit({windowMs:60000,limit:100})); app.get('/',(q,s)=>s.sendFile(home));app.use(express.static(publicDir));app.get('/health',(q,s)=>s.json({ok:true}));
 const wrap=f=>(q,s,n)=>Promise.resolve(f(q,s,n)).catch(n); const auth=(q,s,n)=>q.session.user?n():s.status(401).json({error:'Entre na sua conta'}); const admin=(q,s,n)=>q.session.user?.role==='admin'?n():s.status(403).json({error:'Acesso restrito'}); const str=(v,max=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 
-const themeNames=["original","natal","carnaval","pascoa","ano-novo","festa-junina","halloween","primavera","dia-das-maes","dia-dos-pais","black-friday","institucional"];
+const themeNames=["original","natal","carnaval","pascoa","ano-novo","festa-junina","halloween","primavera","dia-das-maes","dia-dos-pais","black-friday","institucional","outubro-rosa","novembro-azul","semana-cliente","aniversario-germax","setembro-amarelo","dia-da-mulher"];
 const setting=async key=>{const x=await pool.query('SELECT value FROM settings WHERE key=$1',[key]);return x.rows[0]?.value;};
 const setSetting=async(key,value)=>pool.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value',[key,value]);
 app.get('/api/config',wrap(async(q,s)=>{
@@ -56,4 +57,5 @@ app.post('/api/reviews',auth,wrap(async(q,s)=>{if(q.session.user.role!=='client'
 app.patch('/api/reviews/:id',admin,wrap(async(q,s)=>{await pool.query('UPDATE reviews SET approved=$1 WHERE id=$2',[q.body.approved===true,q.params.id]);s.json({ok:true});}));
 app.get('/api/clients',admin,wrap(async(q,s)=>s.json((await pool.query("SELECT id,name,email FROM users WHERE role='client' ORDER BY id DESC")).rows)));
 installExtensions(app,pool,{wrap,auth,admin,setting,setSetting});
+installMore(app,pool,{wrap,auth,admin,setting,setSetting});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Email ja cadastrado':'Falha no servidor'});});app.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('GERMAX online'));

@@ -63,6 +63,7 @@ const themes={
     "shape": "shield"
   }
 };
+Object.assign(themes,{"outubro-rosa":{"name":"Outubro Rosa","msg":"Informação e cuidado fazem parte da proteção.","shape":"heart"},"novembro-azul":{"name":"Novembro Azul","msg":"Cuidar da saúde é também cuidar do futuro.","shape":"shield"},"semana-cliente":{"name":"Semana do Cliente","msg":"Obrigado por confiar na GERMAX.","shape":"spark"},"aniversario-germax":{"name":"Aniversário GERMAX","msg":"Celebrando confiança, cuidado e proteção.","shape":"confetti"},"setembro-amarelo":{"name":"Setembro Amarelo","msg":"Valorize a vida. Cuidar e acolher faz diferença.","shape":"spark"},"dia-da-mulher":{"name":"Dia da Mulher","msg":"Respeito, reconhecimento e proteção todos os dias.","shape":"flower"}});
 const names=Object.fromEntries(Object.entries(themes).map(([k,v])=>[k,v.name]));
 const seasonalShapes={"snow":"M16 2v28M4 9l24 14M4 23L28 9M12 5l4 4 4-4M12 27l4-4 4 4","confetti":"M5 4c20 0 3 24 23 24M4 24l6-7M22 4l5 6","egg":"M16 3C8 3 4 17 4 21a12 12 0 0024 0C28 17 24 3 16 3ZM7 15l5 3 4-3 4 3 5-3M5 23h22","spark":"M16 2v8m0 12v8M2 16h8m12 0h8M6 6l6 6m8 8 6 6M6 26l6-6m8-8 6-6","flag":"M2 5h28M5 5v19l6-5 6 5V5m3 0v15l5-4 5 4V5","bat":"M16 14 12 7 10 12C6 8 3 7 1 8l3 13 5-4 5 5 2-4 2 4 5-5 5 4 3-13c-2-1-5 0-9 4l-2-5Z","flower":"M16 16C1 15 1 2 10 4c4 1 6 7 6 12Zm0 0c1-15 14-15 12-6-1 4-7 6-12 6Zm0 0c15 1 15 14 6 12-4-1-6-7-6-12Zm0 0C15 31 2 31 4 22c1-4 7-6 12-6Z","heart":"M16 28 5 17C-2 8 8 0 16 9c8-9 18-1 11 8Z","shield":"M16 3 5 7v9c0 7 6 11 11 14 5-3 11-7 11-14V7ZM10 16l4 4 8-9"};
 let me=null,clientTab='solicitacoes',config={theme:'original',baseTheme:'original',schedule:null,whatsapp:'5566984261760'};
@@ -71,11 +72,11 @@ const field=(n,t='text',label=n)=>`<label>${esc(label)}<input type="${t}" name="
 const form=(id,inside,button)=>`<form id="${id}">${inside}<button type="submit">${button}</button></form>`;
 const options=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 function message(t){for(const id of ['notice','adminNotice','sessionNotice'])if($(id))$(id).textContent=t;}
-const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação'};
-const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil'};
+const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação',carteira:'Carteirinha digital',chat:'Chat de atendimento',renovacoes:'Vencimentos',agenda:'Agendamento presencial'};
+const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil',chat:'Chat de atendimento',renovacoes:'Renovações',agenda:'Agenda presencial',comercial:'Gestão comercial',paginas:'Páginas institucionais'};
 let adminTab='painel';
 function tabMenu(items,role,active){
- return '<nav class="dashboard-menu" aria-label="'+(role==='admin'?'Menu administrativo':'Menu do cliente')+'">'+Object.entries(items).map(([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`).join('')+'</nav>';
+ return '<nav class="dashboard-menu" aria-label="'+(role==='admin'?'Menu administrativo':'Menu do cliente')+'"><label class="menu-search">Buscar no menu<input type="search" id="dashboardSearch" placeholder="Pesquisar função" aria-label="Pesquisar função"></label>'+Object.entries(items).map(([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`).join('')+'</nav>';
 }
 function panel(key,content){return `<section class="dashboard-panel" data-dashboard-panel="${key}" hidden>${content}</section>`;}
 function selectDashboard(role,tab,updateUrl=false){
@@ -86,6 +87,7 @@ function selectDashboard(role,tab,updateUrl=false){
  const host=$(role==='admin'?'adminAccount':'account');if(!host)return;
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.dashboardTab===tab?'page':'false'));
  host.querySelectorAll('[data-dashboard-panel]').forEach(p=>{p.hidden=p.dataset.dashboardPanel!==tab;});
+ if(tab==='chat')refreshChat().catch(e=>message(e.message));
 }
 function selectClientTab(tab,updateUrl=false){selectDashboard('client',tab,updateUrl);}
 function tabFromHash(){const h=location.hash.slice(1);return Object.hasOwn(clientTabs,h)?h:null;}
@@ -125,6 +127,7 @@ async function api(path,method='GET',data){
 }
 async function loadConfig(){
  config=await api('config');paint(config.theme);
+ loadInstitutional();
  try{await loadPublicEnhancements();}catch(e){console.warn(e.message);}
  if(/^\d{10,15}$/.test(config.whatsapp)){const w=$('whatsapp');if(w){w.href='https://wa.me/'+config.whatsapp;w.hidden=false;}document.querySelectorAll('.slide-secondary').forEach(a=>a.href='https://wa.me/'+config.whatsapp);}
 }
@@ -198,11 +201,14 @@ async function refresh(){
  }
  const host=$(role==='admin'?'adminAccount':'account');
  const active=role==='admin'?adminTab:clientTab;
- body+=await extraPanels(role,req); 
+ body+=await extraPanels(role,req);
+ body+=await morePanels(role,req); 
  host.innerHTML=welcome+'<div class="dashboard-layout">'+tabMenu(role==='admin'?adminTabs:clientTabs,role,active)+'<div class="dashboard-content">'+body+'</div></div>';
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.onclick=()=>{message('');if(role==='admin'&&adminTab==='temas'&&b.dataset.dashboardTab!=='temas')paint(config.theme);selectDashboard(role,b.dataset.dashboardTab,true);});
  selectDashboard(role,active);
+ const search=$('dashboardSearch');if(search)search.oninput=()=>host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.hidden=!b.textContent.toLocaleLowerCase('pt-BR').includes(search.value.toLocaleLowerCase('pt-BR')));
  wireExtraPanels(role);
+ wireMorePanels(role);
  if(role==='admin'){
    bind('newAdmin',async d=>{await api('admins','POST',d);$('newAdmin').reset();message('Administrador cadastrado.');});
    bind('themeForm',async d=>{await api('theme','PATCH',d);await loadConfig();message('Tema publicado.');});

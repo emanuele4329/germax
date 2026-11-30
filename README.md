@@ -67,3 +67,8 @@ Logotipo horizontal oficial recuperado da imagem enviada, convertido em SVG por 
 ## V15 — Recursos adicionais
 
 Perfil e troca de senha com senha atual, notificações persistentes quando status/resposta mudam, cadastro de apólices e impressão de resumos, pré-cotação, editor dos três banners Pexels, intensidade de animações, calendário de até 24 períodos, indicadores reais, CSV e impressão PDF, histórico das novas alterações administrativas, assistente de navegação, manifesto PWA com rede obrigatória, informações preliminares de privacidade. Nenhuma tabela antiga é apagada. O serviço de recuperação por e-mail, 2FA, permissões granulares de funcionários, upload de documentos/fotos e backup automático ainda requerem implementação/configuração e testes; não são simulados. Configure backups reais no provedor antes de produção.
+
+
+## V16 — Relacionamento e gestão
+
+Chat por protocolo com autorização por conta e atualização a cada 10 segundos enquanto aberto; notificações de resposta; identificação digital imprimível (não comprova cobertura); vencimentos consultados sob demanda; agendamento presencial sujeito a confirmação; contratação e comissão registradas por cotação; páginas institucionais editáveis em texto; pesquisa do menu administrativo/cliente; acessibilidade; seis novas campanhas em ambos os modos. Migrações aditivas. Não inclui envio externo de lembretes, QR Code, upload de fotos/documentos, autenticação em dois fatores, recuperação de senha por e-mail, backups automáticos ou funções de manutenção. Não há dados institucionais fictícios.

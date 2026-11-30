@@ -218,3 +218,31 @@ footer span{color:var(--muted)}
 .brand img{animation:germax-logo-in .55s ease-out both}@keyframes germax-logo-in{from{opacity:.4;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.brand img{animation:none}}
 @media print{body.print-dashboard header,body.print-dashboard footer,body.print-dashboard .dashboard-menu,body.print-dashboard .assistant-toggle,body.print-dashboard .floating,body.print-dashboard #decorations,body.print-dashboard .season,body.print-dashboard button,body.print-dashboard .session-notice{display:none!important}body.print-dashboard .dashboard-layout{display:block}body.print-dashboard{background:#fff;color:#000}body.print-dashboard .tile{background:#fff;color:#000;break-inside:avoid}}
+
+/* V16 campaigns and additive UI */
+:root[data-theme="outubro-rosa"]:not([data-mode="dark"]){--accent:#a12d60;--paper:#fff4f8;--surface:#ffffff;--ink:#48233b;--muted:#795267;--line:#efd3e0;--header-bg:#ffffff;--banner-bg:#f9dce9;--button-ink:#ffffff}
+:root[data-theme="outubro-rosa"][data-mode="dark"]{--accent:#f3b4d0;--paper:#382033;--surface:#513044;--ink:#fff4fa;--muted:#e2c6d7;--line:#775269;--header-bg:#40263b;--banner-bg:#633b53;--button-ink:#382033}
+[data-theme="outubro-rosa"] .season-particle{animation-name:season-float;}
+:root[data-theme="novembro-azul"]:not([data-mode="dark"]){--accent:#24558d;--paper:#f3f8ff;--surface:#ffffff;--ink:#243c58;--muted:#526d87;--line:#d6e5f4;--header-bg:#ffffff;--banner-bg:#e1edfb;--button-ink:#ffffff}
+:root[data-theme="novembro-azul"][data-mode="dark"]{--accent:#9dccff;--paper:#172b45;--surface:#263f5d;--ink:#f1f7ff;--muted:#c2d5eb;--line:#456489;--header-bg:#1d3552;--banner-bg:#304f72;--button-ink:#172b45}
+[data-theme="novembro-azul"] .season-particle{animation-name:season-float;}
+:root[data-theme="semana-cliente"]:not([data-mode="dark"]){--accent:#806019;--paper:#fffcf4;--surface:#ffffff;--ink:#302719;--muted:#665b46;--line:#ebdfc8;--header-bg:#ffffff;--banner-bg:#f5e7c7;--button-ink:#ffffff}
+:root[data-theme="semana-cliente"][data-mode="dark"]{--accent:#e9c77e;--paper:#211c16;--surface:#352c20;--ink:#fff6e6;--muted:#d9c9ad;--line:#62533d;--header-bg:#251e16;--banner-bg:#453722;--button-ink:#211c16}
+[data-theme="semana-cliente"] .season-particle{animation-name:season-spark;top:18%;}
+:root[data-theme="aniversario-germax"]:not([data-mode="dark"]){--accent:#806019;--paper:#fffaf0;--surface:#ffffff;--ink:#342b20;--muted:#6e5b47;--line:#ecdfc7;--header-bg:#ffffff;--banner-bg:#f6e7c9;--button-ink:#ffffff}
+:root[data-theme="aniversario-germax"][data-mode="dark"]{--accent:#e8c77f;--paper:#251d16;--surface:#3c2f21;--ink:#fff7e7;--muted:#dac8ae;--line:#6d563d;--header-bg:#2c2218;--banner-bg:#51402b;--button-ink:#251d16}
+[data-theme="aniversario-germax"] .season-particle{animation-name:season-confetti;}
+:root[data-theme="setembro-amarelo"]:not([data-mode="dark"]){--accent:#795500;--paper:#fffbdf;--surface:#ffffff;--ink:#392d12;--muted:#6e613d;--line:#eee3b5;--header-bg:#fffdf3;--banner-bg:#fff0b6;--button-ink:#ffffff}
+:root[data-theme="setembro-amarelo"][data-mode="dark"]{--accent:#f6d86b;--paper:#302918;--surface:#483e24;--ink:#fff8dd;--muted:#e1d4aa;--line:#74643c;--header-bg:#392f1c;--banner-bg:#5b4b29;--button-ink:#302918}
+[data-theme="setembro-amarelo"] .season-particle{animation-name:season-spark;top:18%;}
+:root[data-theme="dia-da-mulher"]:not([data-mode="dark"]){--accent:#734185;--paper:#fcf5ff;--surface:#ffffff;--ink:#41294f;--muted:#755d80;--line:#ead8f0;--header-bg:#ffffff;--banner-bg:#f2e2f7;--button-ink:#ffffff}
+:root[data-theme="dia-da-mulher"][data-mode="dark"]{--accent:#dfb9f2;--paper:#30223d;--surface:#483353;--ink:#fff3ff;--muted:#d9c4e3;--line:#6d547c;--header-bg:#382947;--banner-bg:#573e63;--button-ink:#30223d}
+[data-theme="dia-da-mulher"] .season-particle{animation-name:season-float;}
+.digital-card{max-width:480px;background:linear-gradient(140deg,#151515,#30271a);border:1px solid #d5b363;border-radius:18px;color:#f6e8c7;padding:30px;margin:16px 0;box-shadow:0 10px 25px #0002}.digital-card img{width:min(230px,100%);display:block;margin-bottom:32px}.digital-card h2{color:#f6e8c7;margin:8px 0}.digital-card p{color:#e0d0af}
+.chat-messages{max-height:450px;min-height:160px;overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:12px;margin:16px 0}
+.chat-bubble{align-self:flex-start;max-width:85%;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:var(--banner-bg)}.chat-bubble p{white-space:pre-wrap;margin:6px 0}
+.renewal-status{font-weight:700;color:var(--accent)}.institutional-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+.menu-search input{width:100%;font-size:14px}.accessibility-menu{max-width:300px;margin:12px auto}.accessibility-menu label{color:var(--ink)}.accessibility-menu summary{cursor:pointer}
+:root[data-font=large] main{font-size:1.15em}:root[data-font=large] main input,:root[data-font=large] main button,:root[data-font=large] main textarea,:root[data-font=large] main select{font-size:1em}
+:root[data-reduce=yes] #decorations{display:none}:root[data-reduce=yes] .slide-content,:root[data-reduce=yes] .brand img{animation:none!important}
+.site-menu{flex-wrap:wrap;max-width:650px}

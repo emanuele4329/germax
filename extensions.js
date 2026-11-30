@@ -4,7 +4,7 @@ import {rateLimit} from 'express-rate-limit';
 
 const valid=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-const themeNames=['original','natal','carnaval','pascoa','ano-novo','festa-junina','halloween','primavera','dia-das-maes','dia-dos-pais','black-friday','institucional'];
+const themeNames=["original","natal","carnaval","pascoa","ano-novo","festa-junina","halloween","primavera","dia-das-maes","dia-dos-pais","black-friday","institucional","outubro-rosa","novembro-azul","semana-cliente","aniversario-germax","setembro-amarelo","dia-da-mulher"];
 const policyStatuses=['Ativa','Pendente','Encerrada','Cancelada'];
 const safeImage=x=>{try{const u=new URL(x);return u.protocol==='https:'&&u.hostname==='images.pexels.com'&&!u.username&&!u.password&&u.pathname.startsWith('/photos/');}catch{return false;}};
 const csvCell=x=>{let s=String(x??'');if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};

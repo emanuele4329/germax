@@ -9,3 +9,12 @@
  if(b)b.onclick=async()=>{if(!install)return;await install.prompt();install=null;b.hidden=true;};
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
+
+(() => {
+ const f=document.getElementById('fontScale'),r=document.getElementById('reduceEffects'),root=document.documentElement;
+ let large=false,reduced=false;try{large=localStorage.getItem('germax-large')==='true';reduced=localStorage.getItem('germax-reduce')==='true';}catch{}
+ function apply(){root.dataset.font=large?'large':'normal';root.dataset.reduce=reduced?'yes':'no';if(f)f.value=large?'large':'normal';if(r)r.checked=reduced;}
+ if(f)f.onchange=()=>{large=f.value==='large';try{localStorage.setItem('germax-large',String(large));}catch{}apply();};
+ if(r)r.onchange=()=>{reduced=r.checked;try{localStorage.setItem('germax-reduce',String(reduced));}catch{}apply();};
+ apply();
+})();
