@@ -1,1 +1,30 @@
 :root{--gold:#d5b363;--ink:#141414;--paper:#f7f5ef}*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header{background:#111;color:white;display:flex;justify-content:space-between;align-items:center;padding:20px 6%;gap:20px;flex-wrap:wrap}a{color:inherit;text-decoration:none}.brand{font-size:26px;font-weight:800;letter-spacing:3px;color:var(--gold)}small{display:block;font-size:9px;letter-spacing:2px;color:white}nav{display:flex;gap:20px;flex-wrap:wrap}section{padding:55px 6%;max-width:1400px;margin:auto}.hero{max-width:none;background:#171717;color:white;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:45px}.hero img{width:100%;max-width:360px;border-radius:24px;justify-self:center}h1{font-size:clamp(40px,6vw,78px);line-height:1.05;margin:15px 0}h2{font-size:32px;margin:0 0 20px}.eyebrow{color:#a17a29;letter-spacing:3px;font-size:12px;font-weight:700}.hero .eyebrow{color:var(--gold)}.button,button{display:inline-block;background:var(--gold);color:#111;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.tile,form{background:white;border:1px solid #ded8c8;border-radius:14px;padding:20px;margin-bottom:12px}.tile h3{margin-top:0}input,textarea,select{display:block;width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;margin:8px 0 14px;font:inherit}label{font-weight:600}footer{background:#111;color:white;padding:30px 6%}footer span{display:block;color:#aaa}.floating{position:fixed;bottom:20px;right:20px;background:#176a3c;color:white;padding:12px 20px;border-radius:30px}details{padding:15px;border-bottom:1px solid #ccc}#notice{color:#8b4c0b}@media(max-width:650px){.hero{grid-template-columns:1fr}nav{gap:10px}section{padding:35px 5%}}
+
+/* GERMAX V7 - navegacao, cadastro separado, temas e acessibilidade */
+:root{--accent:#d5b363;--surface:#fff;--line:#ded8c8;--muted:#555;--ink:#141414;--paper:#f7f5ef}
+html{scroll-behavior:smooth}body{background:var(--paper);color:var(--ink)}
+:root[data-mode=dark]{--paper:#151515;--ink:#f6f3ed;--surface:#252525;--line:#505050;--muted:#c7c7c7}
+:root[data-theme=natal]{--accent:#c95350}:root[data-theme=carnaval]{--accent:#ebbd39}:root[data-theme=pascoa]{--accent:#be8dd3}
+:root[data-theme=ano-novo]{--accent:#ddca87}:root[data-theme=festa-junina]{--accent:#e29c40}:root[data-theme=halloween]{--accent:#e9954e}:root[data-theme=primavera]{--accent:#96c69c}
+.button,button{background:var(--accent);color:#141414}.tile,form{background:var(--surface);border-color:var(--line);color:var(--ink)}
+input,textarea,select{background:var(--surface);color:var(--ink);border-color:var(--line)}
+header{background:#121212;position:relative;z-index:3;padding:16px 5%}
+.brand{display:flex;align-items:center;width:min(310px,48vw)}.brand img{display:block;max-width:100%;max-height:72px;object-fit:contain}
+.logo-dark{display:none!important}:root[data-mode=dark] .logo-dark{display:block!important}:root[data-mode=dark] .logo-light{display:none!important}
+.header-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.header-actions button{padding:10px 14px;background:transparent;color:#eee;border:1px solid #777}
+.account-link{white-space:nowrap}.hero{min-height:460px;grid-template-columns:1fr;padding-top:75px;padding-bottom:75px}
+.hero>div{max-width:780px}.eyebrow{color:var(--accent)}
+.account-intro{padding-bottom:20px}.account-intro h1{font-size:clamp(32px,4vw,50px)}
+.account-tabs{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.client-access{max-width:540px;margin:auto}.client-access form{padding:30px}
+.access-switch{text-align:center}.text-button{background:none;color:var(--accent);padding:5px;text-decoration:underline}
+#account,#adminAccount{max-width:1100px;margin:auto}#notice,#adminNotice{color:var(--accent);min-height:1.5em}
+.check{display:flex;align-items:center;gap:12px}.check input{width:auto;margin:0}
+[hidden]{display:none!important}
+.season{padding:10px 5%;background:var(--accent);color:#121212;text-align:center;font-weight:700}
+#decorations{position:fixed;inset:auto 0 6%;height:30px;z-index:1;pointer-events:none;overflow:hidden;text-align:center;letter-spacing:34px;opacity:.4}
+.floating{z-index:5;background:#167f47;box-shadow:0 5px 18px #0003}
+footer{margin-top:30px}
+@media(max-width:700px){header{padding:12px 4%}.brand{width:160px}.brand img{max-height:56px}nav{width:100%;justify-content:center;order:3}.header-actions{margin-left:auto}.account-link{font-size:12px;padding:9px 12px}section{padding:35px 5%}#decorations{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

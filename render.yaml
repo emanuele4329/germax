@@ -4,6 +4,7 @@ services:
     name: germax
     runtime: node
     plan: free
+    healthCheckPath: /health
     buildCommand: npm install
     startCommand: npm start
     envVars:
@@ -18,7 +19,7 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: WHATSAPP_NUMBER
-        sync: false
+        value: "5566984261760"
       - key: NODE_ENV
         value: production
 

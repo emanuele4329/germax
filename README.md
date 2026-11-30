@@ -1,12 +1,12 @@
 # GERMAX Corretora de Seguros
 
-Versão inicial integrada (MVP). Node.js 22 e PostgreSQL. Não contém dados reais de clientes.
+Versão 2.0 integrada (MVP). Node.js 22 e PostgreSQL. Não contém dados reais de clientes.
 
 ## Windows / execução local
 1. Instale Node.js e PostgreSQL. Crie um banco chamado `germax` (pgAdmin ou psql).
-2. Abra o terminal na pasta extraída e execute `npm install`.
+2. Abra o terminal na pasta extraída e execute `npm.cmd install`.
 3. Copie `.env.example` para `.env` (PowerShell: `Copy-Item .env.example .env`). Ajuste DATABASE_URL, SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD (mínimo 12 caracteres) e WHATSAPP_NUMBER (somente dígitos, com DDI).
-4. Execute `npm start` e abra http://localhost:3000. As tabelas e a conta administrativa são criadas automaticamente. A conta administrativa usa o mesmo formulário de login dos clientes.
+4. Execute `npm.cmd start` e abra http://localhost:3000. As tabelas e a conta administrativa são criadas automaticamente. A conta administrativa usa o mesmo formulário de login dos clientes.
 5. Teste criando uma conta de cliente, registrando uma cotação, entrando como administrador, respondendo e consultando novamente como cliente.
 
 ## Render
@@ -16,3 +16,29 @@ Envie o conteúdo para um repositório privado Git e crie um Blueprint no Render
 Inclui site responsivo, cadastro/login, sessões PostgreSQL, solicitações com protocolo, acompanhamento, resposta administrativa, listagem de clientes, indicadores básicos, avaliações moderadas e link WhatsApp configurável. As oito categorias são sugestões, não serviços confirmados. Localização, CNPJ, telefone e conteúdo institucional dependem de validação.
 
 Pendências para produção: anexos seguros, formulários de cotação por etapas, edição cadastral e de conteúdo, histórico completo de alterações, notificações, gráficos avançados, recuperação de senha, revisão de segurança (inclusive CSRF), política LGPD e termos aprovados, backups automatizados e testes de integração. Não há integração direta com seguradoras. Não usar dados reais antes dessas validações. A sintaxe JavaScript foi verificada; não houve teste com banco ativo nem implantação.
+
+## Atualização do Render existente
+No GitHub, envie os arquivos extraídos mantendo public/index.html, public/app.js, public/style.css e public/logo.png dentro de public. Não envie o ZIP, .env ou node_modules. Substitua server.js, schema.sql, package.json e render.yaml na raiz. Se houver package-lock.json antigo, atualize-o com npm install ou remova-o. Faça Commit changes e, no serviço germax do Render, Manual Deploy > Deploy latest commit. Não crie outro banco. O esquema adiciona a tabela settings sem apagar dados existentes. O servidor usa caminho absoluto para public, rota / explícita e verifica a existência de index.html antes de iniciar. /health retorna ok quando o servidor está ativo. Os planos free são solicitados no YAML, sujeitos à disponibilidade e limites do Render.
+
+## Temas sazonais
+Entre na Área do cliente com a conta administrativa. Em Personalização do site, selecione o tema e clique Salvar tema. A preferência é gravada no PostgreSQL e aplicada aos visitantes ao carregar a página. O logotipo original é mantido. Não é necessário novo deploy para trocar o tema. Há oito opções, incluindo o tema original.
+
+## Verificação
+Nesta revisão foram executadas verificações de sintaxe JavaScript. Não foi possível testar a implantação real, autenticação ou persistência com PostgreSQL ativo neste ambiente. O erro Cannot GET / também pode decorrer de arquivos ausentes no GitHub; a nova verificação de inicialização torna essa causa explícita nos logs.
+
+## Aparencia V3
+Logo oficial no cabecalho, modo claro/escuro individual salvo no navegador, independente dos temas sazonais. Envie todos os arquivos da pasta public ao GitHub.
+
+## V4 — Personalização
+Entre como administrador, na área do cliente. Selecione um tema para prévia e salve para publicar. Configure um período inclusivo de agendamento (fuso America/Cuiaba) e o WhatsApp no formulário de contato. Desmarque o agendamento para desativá-lo. O número inicial é 5566984261760. O modo claro/escuro é individual. Abra index.html para prévia visual; as APIs exigem Node e PostgreSQL. No Render, preserve o banco existente e as credenciais, substitua os arquivos no GitHub mantendo public/ e faça deploy. Não envie .env nem node_modules. Testes de sintaxe não equivalem a teste de integração.
+
+## V5 — Acessos separados
+- Menu Área do cliente: cadastro público, login e avaliações sujeitas à aprovação.
+- Menu Administração: login com a conta inicial configurada no Render; após entrar, use Cadastrar administrador para criar outras contas autorizadas. Não existe cadastro público de administradores.
+- As contas existentes são preservadas. A senha inicial do Render não substitui a senha de uma conta já existente.
+- Abra pelo endereço do Render para autenticar; a prévia local não conecta ao banco.
+
+## V6
+Acesse Minha conta / Cadastro no canto superior direito. A pagina conta.html abre em nova aba, com acessos de cliente e administrador. O banco existente permanece o mesmo.
+
+Atualização direta via GitHub: páginas de conta e cadastro, painéis de cliente/admin, oito temas, agendamento e WhatsApp. As imagens logo-claro/logo-escuro reutilizam temporariamente o logo.png existente no repositório.
