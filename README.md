@@ -52,3 +52,8 @@ Após login, apenas o painel da função autenticada aparece. O seletor de acess
 ## V9 — Navegação da conta
 
 O cliente autenticado acessa Nova solicitação, Avaliar atendimento e Meus protocolos em abas independentes. O botão Sair da conta aparece no cabeçalho da página inicial e da conta, para clientes e administradores. O logout encerra a sessão no servidor e remove o cookie. A publicação de avaliações e o banco existente são preservados.
+
+
+## V13 — Menus organizados
+
+Site público: Início, Seguros, Avaliações, Localização e Perguntas frequentes. Cliente: Nova solicitação, Avaliar atendimento e Meus protocolos. Administrador: Visão geral, Clientes, Cotações, Assistências, Avaliações, Temas, Agendamento, Contato e Administradores. Uma seção visível por vez. Doze temas com SVG e movimento reduzido; localização na Av. Canaã com link do Google Maps. Banco e sessões preservados.

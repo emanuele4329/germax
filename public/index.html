@@ -6,11 +6,12 @@
   <title>
    GERMAX | Administradora de Seguros
   </title>
-  <link href="style.css?v=9" rel="stylesheet"/>
-  <script defer="" src="appearance.js">
+  <link href="style.css?v=13" rel="stylesheet"/>
+  <script defer="" src="appearance.js?v=13">
   </script>
-  <script defer="" src="app.js?v=9"></script>
-  <script defer src="carousel.js?v=9"></script>
+  <script defer="" src="app.js?v=13"></script>
+  <script defer src="carousel.js?v=13"></script>
+  <script defer src="menu.js?v=13"></script>
  </head>
  <body>
   <header>
@@ -18,17 +19,7 @@
     <img alt="GERMAX Administradora de Seguros" class="logo-light" src="logo-claro.png"/>
     <img alt="GERMAX Administradora de Seguros" class="logo-dark" src="logo-escuro.png"/>
    </a>
-   <nav>
-    <a href="#seguros">
-     Seguros
-    </a>
-    <a href="#avaliacoes">
-     Avaliações
-    </a>
-    <a href="#faq">
-     FAQ
-    </a>
-   </nav>
+   <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="siteMenu">Menu</button><nav id="siteMenu" class="site-menu" aria-label="Menu principal"><a data-public-tab="inicio" href="#inicio">Início</a><a data-public-tab="seguros" href="#seguros">Seguros</a><a data-public-tab="avaliacoes" href="#avaliacoes">Avaliações</a><a data-public-tab="localizacao" href="#localizacao">Localização</a><a data-public-tab="faq" href="#faq">Perguntas frequentes</a></nav>
    <div class="header-actions">
     <button aria-pressed="false" id="modeToggle" type="button">
      Modo escuro
@@ -45,7 +36,7 @@
   </div>
   <p id="sessionNotice" class="session-notice" role="status"></p>
   <main>
-   <section class="hero-carousel" id="inicio" aria-roledescription="carrossel" aria-label="Soluções GERMAX">
+   <section data-public-panel="inicio" class="hero-carousel" id="inicio" aria-roledescription="carrossel" aria-label="Soluções GERMAX">
   <div class="hero-slides">
     <article class="hero-slide active"  aria-label="1 de 3">
       <img class="slide-photo" src="https://images.pexels.com/photos/4260639/pexels-photo-4260639.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Família reunida no sofá de casa" fetchpriority="high" referrerpolicy="no-referrer">
@@ -62,7 +53,9 @@
   </div>
   <div class="carousel-controls" aria-label="Controles do carrossel"><button id="slidePrev" type="button" aria-label="Foto anterior">‹</button><div class="carousel-dots"><button type="button" data-slide="0" aria-label="Mostrar foto 1" aria-current="true"></button><button type="button" data-slide="1" aria-label="Mostrar foto 2" aria-current="false"></button><button type="button" data-slide="2" aria-label="Mostrar foto 3" aria-current="false"></button></div><button id="slideNext" type="button" aria-label="Próxima foto">›</button><button id="slidePause" type="button" aria-label="Pausar apresentação">Ⅱ</button></div>
 </section>
-   <section id="seguros">
+   <div class="location-shortcut" data-public-panel="inicio"><a class="button location-button" href="#localizacao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Localização / Como chegar</a><span>Atendimento em Confresa, MT</span></div>
+   <section data-public-panel="localizacao" id="localizacao" hidden><p class="eyebrow">ATENDIMENTO PRESENCIAL</p><h2>Visite a GERMAX</h2><div class="tile"><h3>GERMAX — Confresa, MT</h3><p>Av. Canaã, Confresa — MT, CEP 78652-000</p><a class="button location-button" href="https://www.google.com/maps/search/?api=1&amp;query=Germax%20Corretora%20de%20Seguros%2C%20Confresa%20MT&amp;query_place_id=ChIJ6X9JrMkJGpMRH5xEN3u1dQM" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Abrir localização no Google Maps</a></div></section>
+   <section data-public-panel="seguros" id="seguros" hidden>
     <p class="eyebrow">
      SOLUÇÕES
     </p>
@@ -75,7 +68,7 @@
     <div class="grid" id="services">
     </div>
    </section>
-   <section id="avaliacoes">
+   <section data-public-panel="avaliacoes" id="avaliacoes" hidden>
     <p class="eyebrow">AVALIAÇÕES REAIS</p>
     <h2>Experiências dos clientes</h2>
     <p id="reviewSummary" class="review-summary" role="status">Carregando avaliações...</p>
@@ -85,7 +78,7 @@
     <div class="grid" id="reviews">
     </div>
    </section>
-   <section id="faq">
+   <section data-public-panel="faq" id="faq" hidden>
     <h2>
      Perguntas frequentes
     </h2>

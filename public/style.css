@@ -76,3 +76,75 @@ footer{margin-top:30px}
 [data-client-panel] h3{margin-top:0}
 [data-client-panel] textarea{min-height:120px}
 @media(max-width:640px){.client-tabs{flex-direction:column}.client-tabs button{text-align:left}.header-actions .header-logout{font-size:12px;padding:9px 12px}}
+
+/* V13: menus por área, painel separado e temas premium */
+:root[data-theme="original"]{--accent:#d5b363;--season-deep:#171717;--season-paper:#f7f5ef;--season-dark:#181818}
+:root[data-theme="natal"]{--accent:#e5bd72;--season-deep:#103b2e;--season-paper:#f4f6ef;--season-dark:#172d24}
+:root[data-theme="carnaval"]{--accent:#f5c64f;--season-deep:#33205c;--season-paper:#faf4ff;--season-dark:#2d2340}
+:root[data-theme="pascoa"]{--accent:#d4b2e9;--season-deep:#51416c;--season-paper:#faf5fc;--season-dark:#302739}
+:root[data-theme="ano-novo"]{--accent:#efd48e;--season-deep:#10243d;--season-paper:#f5f6fa;--season-dark:#212b39}
+:root[data-theme="festa-junina"]{--accent:#f1bb68;--season-deep:#713c22;--season-paper:#fff6e9;--season-dark:#35271d}
+:root[data-theme="halloween"]{--accent:#efa35f;--season-deep:#2a193e;--season-paper:#fbf3ec;--season-dark:#2e2238}
+:root[data-theme="primavera"]{--accent:#a9d3a2;--season-deep:#234b39;--season-paper:#f1f8ef;--season-dark:#21352a}
+:root[data-theme="dia-das-maes"]{--accent:#e8b0bb;--season-deep:#62374c;--season-paper:#fff4f6;--season-dark:#392731}
+:root[data-theme="dia-dos-pais"]{--accent:#a8c9e4;--season-deep:#233e58;--season-paper:#f1f6fa;--season-dark:#253440}
+:root[data-theme="black-friday"]{--accent:#f2d27a;--season-deep:#131313;--season-paper:#f6f4ee;--season-dark:#242321}
+:root[data-theme="institucional"]{--accent:#d5b363;--season-deep:#1b2c35;--season-paper:#f5f5f2;--season-dark:#222d32}
+:root{--season-deep:#171717;--season-paper:#f7f5ef;--season-dark:#181818}
+:root[data-theme]:not([data-theme="original"]):not([data-mode="dark"]){--paper:var(--season-paper)}
+:root[data-mode="dark"][data-theme]:not([data-theme="original"]){--paper:var(--season-dark)}
+header{background:linear-gradient(115deg,#121212 30%,var(--season-deep));border-bottom:2px solid var(--accent);gap:14px}
+.site-menu{gap:16px;align-items:center}.site-menu a{padding:7px 0;font-size:14px;white-space:nowrap}.site-menu a[aria-current=page]{color:var(--accent);border-bottom:2px solid var(--accent)}
+.menu-toggle{display:none}
+.dashboard-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
+.dashboard-menu{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);background:var(--surface);border-radius:14px;position:sticky;top:16px}
+.dashboard-menu button{background:transparent;color:var(--ink);text-align:left;padding:12px 14px;white-space:normal;border-radius:8px}
+.dashboard-menu button[aria-current=page]{background:var(--accent);color:#141414}
+.dashboard-content{min-width:0}.dashboard-panel{padding:0;max-width:none;margin:0}.dashboard-panel form{padding:24px}.dashboard-panel h3{margin-top:0}
+.dashboard-panel[hidden],[data-public-panel][hidden]{display:none!important}
+.dashboard-panel textarea{min-height:110px}.dashboard-panel .tile{overflow-wrap:anywhere}
+.location-shortcut{display:flex;align-items:center;gap:16px;padding:20px 6%;border-bottom:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.location-button{display:inline-flex;align-items:center;gap:8px}
+.season{background:var(--season-deep);color:white;border-bottom:2px solid var(--accent);padding:13px 5%}
+.hero-slide:after{background:linear-gradient(90deg,var(--season-deep),#111e 38%,#1115 75%,#1113)}
+.hero-carousel{border-bottom:3px solid var(--accent)}.slide-content .eyebrow{color:var(--accent)}
+footer{background:linear-gradient(120deg,#111,var(--season-deep));border-top:1px solid var(--accent)}
+.tile,.button,button{transition:background-color .2s,border-color .2s,box-shadow .2s}.tile:hover{border-color:var(--accent)}
+#decorations{position:fixed;inset:0;height:100%;z-index:2;overflow:hidden;pointer-events:none;opacity:1;letter-spacing:0;display:block}
+.season-particle{position:absolute;top:-40px;left:0;width:20px;height:20px;color:var(--accent);opacity:.3;animation:season-fall 16s linear infinite;will-change:transform}
+.season-particle svg{width:100%;height:100%;display:block}
+.particle-0{left:2.0%;width:12px;height:12px;animation-delay:-0.0s;animation-duration:12s}
+.particle-1{left:7.5%;width:17px;height:17px;animation-delay:-1.7s;animation-duration:14s}
+.particle-2{left:13.0%;width:22px;height:22px;animation-delay:-3.4s;animation-duration:16s}
+.particle-3{left:18.5%;width:27px;height:27px;animation-delay:-5.1s;animation-duration:18s}
+.particle-4{left:24.0%;width:32px;height:32px;animation-delay:-6.8s;animation-duration:20s}
+.particle-5{left:29.5%;width:12px;height:12px;animation-delay:-8.5s;animation-duration:12s}
+.particle-6{left:35.0%;width:17px;height:17px;animation-delay:-10.2s;animation-duration:14s}
+.particle-7{left:40.5%;width:22px;height:22px;animation-delay:-11.9s;animation-duration:16s}
+.particle-8{left:46.0%;width:27px;height:27px;animation-delay:-13.6s;animation-duration:18s}
+.particle-9{left:51.5%;width:32px;height:32px;animation-delay:-15.3s;animation-duration:20s}
+.particle-10{left:57.0%;width:12px;height:12px;animation-delay:-17.0s;animation-duration:12s}
+.particle-11{left:62.5%;width:17px;height:17px;animation-delay:-18.7s;animation-duration:14s}
+.particle-12{left:68.0%;width:22px;height:22px;animation-delay:-20.4s;animation-duration:16s}
+.particle-13{left:73.5%;width:27px;height:27px;animation-delay:-22.1s;animation-duration:18s}
+.particle-14{left:79.0%;width:32px;height:32px;animation-delay:-23.8s;animation-duration:20s}
+.particle-15{left:84.5%;width:12px;height:12px;animation-delay:-25.5s;animation-duration:12s}
+.particle-16{left:90.0%;width:17px;height:17px;animation-delay:-27.2s;animation-duration:14s}
+.particle-17{left:95.5%;width:22px;height:22px;animation-delay:-28.9s;animation-duration:16s}
+[data-theme=natal] .season-particle{color:#eef9ff;opacity:.7;animation-name:season-snow}
+[data-theme=carnaval] .season-particle{animation-name:season-confetti;opacity:.5}
+[data-theme=carnaval] .season-particle:nth-child(3n){color:#d78dff}[data-theme=carnaval] .season-particle:nth-child(3n+1){color:#54d6c5}
+[data-theme=pascoa] .season-particle,[data-theme=dia-das-maes] .season-particle{animation-name:season-float}
+[data-theme=ano-novo] .season-particle,[data-theme=black-friday] .season-particle,[data-theme=institucional] .season-particle,[data-theme=dia-dos-pais] .season-particle{animation-name:season-spark;top:18%}
+[data-theme=festa-junina] .season-particle{animation-name:season-sway;top:90px}
+[data-theme=halloween] .season-particle{animation-name:season-flight;top:10%}
+[data-theme=primavera] .season-particle{animation-name:season-confetti}
+@keyframes season-fall{from{transform:translateY(-5vh)}to{transform:translateY(112vh)}}
+@keyframes season-snow{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(25px,55vh,0) rotate(120deg)}100%{transform:translate3d(-15px,112vh,0) rotate(240deg)}}
+@keyframes season-confetti{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(-40px,55vh,0) rotate(220deg)}100%{transform:translate3d(40px,112vh,0) rotate(540deg)}}
+@keyframes season-float{0%{transform:translateY(110vh);opacity:0}25%,75%{opacity:.3}100%{transform:translate3d(24px,-15vh,0) rotate(20deg);opacity:0}}
+@keyframes season-spark{0%,100%{transform:scale(.4);opacity:0}40%{transform:translate3d(20px,26vh,0) scale(1.1);opacity:.45}70%{transform:translate3d(-15px,48vh,0) scale(.7);opacity:.2}}
+@keyframes season-sway{0%,100%{transform:rotate(-12deg)}50%{transform:translateY(8px) rotate(12deg)}}
+@keyframes season-flight{0%{transform:translateX(-80px);opacity:0}50%{transform:translate3d(60px,18vh,0) rotate(12deg);opacity:.35}100%{transform:translateX(160px);opacity:0}}
+@media(max-width:900px){.menu-toggle{display:block;background:transparent;color:white;border:1px solid #777}.site-menu{display:none;width:100%;order:4;flex-direction:column;align-items:stretch;gap:2px}.site-menu.open{display:flex}.site-menu a{padding:10px 12px}.dashboard-layout{grid-template-columns:1fr;gap:15px}.dashboard-menu{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.dashboard-menu button{font-size:14px}.location-shortcut{flex-wrap:wrap}.season-particle:nth-child(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){#decorations{display:none}.tile,.button,button{transition:none!important}}

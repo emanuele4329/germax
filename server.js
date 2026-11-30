@@ -10,7 +10,7 @@ app.set('trust proxy',1); app.use(helmet({contentSecurityPolicy:{directives:{img
 app.use('/api',(q,s,n)=>{s.set('Cache-Control','no-store');n();});app.use('/api',rateLimit({windowMs:60000,limit:100})); app.get('/',(q,s)=>s.sendFile(home));app.use(express.static(publicDir));app.get('/health',(q,s)=>s.json({ok:true}));
 const wrap=f=>(q,s,n)=>Promise.resolve(f(q,s,n)).catch(n); const auth=(q,s,n)=>q.session.user?n():s.status(401).json({error:'Entre na sua conta'}); const admin=(q,s,n)=>q.session.user?.role==='admin'?n():s.status(403).json({error:'Acesso restrito'}); const str=(v,max=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 
-const themeNames=['original','natal','carnaval','pascoa','ano-novo','festa-junina','halloween','primavera'];
+const themeNames=["original","natal","carnaval","pascoa","ano-novo","festa-junina","halloween","primavera","dia-das-maes","dia-dos-pais","black-friday","institucional"];
 const setting=async key=>{const x=await pool.query('SELECT value FROM settings WHERE key=$1',[key]);return x.rows[0]?.value;};
 const setSetting=async(key,value)=>pool.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value',[key,value]);
 app.get('/api/config',wrap(async(q,s)=>{
