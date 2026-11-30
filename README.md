@@ -57,3 +57,8 @@ O cliente autenticado acessa Nova solicitação, Avaliar atendimento e Meus prot
 ## V13 — Menus organizados
 
 Site público: Início, Seguros, Avaliações, Localização e Perguntas frequentes. Cliente: Nova solicitação, Avaliar atendimento e Meus protocolos. Administrador: Visão geral, Clientes, Cotações, Assistências, Avaliações, Temas, Agendamento, Contato e Administradores. Uma seção visível por vez. Doze temas com SVG e movimento reduzido; localização na Av. Canaã com link do Google Maps. Banco e sessões preservados.
+
+
+## V14 — Identidade visual e modos
+
+Logotipo horizontal oficial recuperado da imagem enviada, convertido em SVG por contorno, preto no modo claro e dourado no escuro. Os 12 temas agora têm paletas específicas em ambos os modos, incluindo cabeçalho, cartões, fundo, faixa, botões e rodapé. Menus, funcionalidades, APIs e banco de dados não foram alterados.
