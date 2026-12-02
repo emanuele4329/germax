@@ -394,3 +394,121 @@ footer span{color:var(--muted)}
   .quiz-heading { gap: 10px; }
   .quiz-heading img { width: 38px; height: 38px; }
 }
+
+.contact-quote > h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4.8vw, 3.75rem);
+  line-height: 1.12;
+}
+.contact-quote-intro { max-width: 58ch; margin: 14px 0 26px; color: var(--muted); }
+.contact-quote-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 60px);
+}
+#contactQuoteForm { padding: clamp(16px, 3vw, 30px); }
+#contactQuoteForm fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+#contactQuoteForm legend { padding: 0; margin-bottom: 12px; font-size: 1.15em; font-weight: 700; }
+.contact-quote-options, .contact-quote-fields { display: grid; gap: 10px; }
+.contact-quote-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.contact-quote-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#contactQuoteForm label { margin: 0; min-width: 0; }
+.contact-quote-option { position: relative; cursor: pointer; }
+.contact-quote-option > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+}
+.contact-quote-option > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  height: 100%;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 600;
+  font-size: .875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.contact-quote-option svg { flex: none; color: var(--accent); }
+.contact-quote-option > input:checked + span {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--banner-bg);
+}
+.contact-quote-option > input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+#contactQuoteForm label > small {
+  display: inline;
+  color: var(--muted);
+  font-size: .875em;
+  letter-spacing: 0;
+}
+#contactQuoteForm :is(input:not([type="radio"], [type="checkbox"]), textarea) {
+  min-height: 44px;
+  margin-block: 4px 0;
+  font-size: max(16px, 1em);
+}
+#contactQuoteHint { color: var(--muted); margin: 8px 0 14px; font-size: .875em; }
+.contact-quote-consent { align-items: flex-start; font-size: .9em; }
+.contact-quote-consent input { align-self: flex-start; margin-top: 4px; flex: none; }
+.contact-quote :is(.contact-quote-consent, .contact-quote-aside) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+#contactQuoteSubmit { margin-top: 18px; min-height: 44px; width: 100%; }
+.contact-message-preview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.contact-message-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+}
+.contact-message-header img { border-radius: 50%; flex: none; }
+.contact-message-header span { display: block; color: var(--muted); font-size: .875em; }
+#contactQuotePreview {
+  margin: 14px 14px 14px clamp(14px, 4vw, 42px);
+  padding: 12px 14px;
+  border-radius: 10px 2px 10px 10px;
+  background: var(--banner-bg);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-quote-aside { position: sticky; top: 16px; }
+.contact-quote-preview-note { color: var(--muted); font-size: .9em; }
+.contact-quote-aside ol { padding-inline-start: 22px; }
+.contact-quote-aside li { margin-bottom: 8px; }
+@media (max-width: 1000px) {
+  .contact-quote-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .contact-quote-layout { grid-template-columns: 1fr; }
+  .contact-quote-aside { position: static; }
+  body:has(#contato:not([hidden])) :is(.floating, .assistant-toggle) {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin: 12px auto;
+  }
+}
+@media (max-width: 430px) {
+  .contact-quote-fields { grid-template-columns: 1fr; }
+}

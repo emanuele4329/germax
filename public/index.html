@@ -9,12 +9,13 @@
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-germax.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link href="style.css?v=19" rel="stylesheet"/>
+  <link href="style.css?v=22" rel="stylesheet"/>
   <script defer="" src="appearance.js?v=17">
   </script>
   <script defer src="enhancements.js?v=19"></script>
   <script defer src="more-ui.js?v=17"></script>
-  <script defer="" src="app.js?v=19"></script>
+  <script defer src="cotacao-contato.js?v=1"></script>
+  <script defer="" src="app.js?v=22"></script>
   <script defer src="carousel.js?v=17"></script>
   <script defer src="menu.js?v=17"></script>
   <script defer src="seguro-quiz.js?v=1"></script>
@@ -28,7 +29,7 @@
     <img alt="GERMAX Administradora de Seguros" class="logo-light" src="logo-oficial-claro.svg"/>
     <img alt="GERMAX Administradora de Seguros" class="logo-dark" src="logo-oficial-escuro.svg"/>
    </a>
-   <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="siteMenu">Menu</button><nav id="siteMenu" class="site-menu" aria-label="Menu principal"><a data-public-tab="inicio" href="#inicio">Início</a><a data-public-tab="seguros" href="#seguros">Seguros</a><a data-public-tab="quiz-seguros" href="#quiz-seguros">Quiz de seguros</a><a data-public-tab="avaliacoes" href="#avaliacoes">Avaliações</a><a data-public-tab="localizacao" href="#localizacao">Localização</a><a data-public-tab="faq" href="#faq">Perguntas frequentes</a></nav>
+   <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="siteMenu">Menu</button><nav id="siteMenu" class="site-menu" aria-label="Menu principal"><a data-public-tab="inicio" href="#inicio">Início</a><a data-public-tab="seguros" href="#seguros">Seguros</a><a data-public-tab="quiz-seguros" href="#quiz-seguros">Quiz de seguros</a><a data-public-tab="avaliacoes" href="#avaliacoes">Avaliações</a><a data-public-tab="localizacao" href="#localizacao">Localização</a><a data-public-tab="contato" href="#contato">Contato</a><a data-public-tab="faq" href="#faq">Perguntas frequentes</a></nav>
    <div class="header-actions">
     <button aria-pressed="false" id="modeToggle" type="button">
      Modo escuro
@@ -64,6 +65,91 @@
 </section>
    <div class="location-shortcut" data-public-panel="inicio"><a class="button location-button" href="#localizacao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Localização / Como chegar</a><span>Atendimento em Confresa, MT</span></div>
    <section data-public-panel="localizacao" id="localizacao" hidden><p class="eyebrow">ATENDIMENTO PRESENCIAL</p><h2>Visite a GERMAX</h2><div class="tile"><h3>GERMAX — Confresa, MT</h3><p>Av. Canaã, Confresa — MT, CEP 78652-000</p><a class="button location-button" href="https://www.google.com/maps/search/?api=1&amp;query=Germax%20Corretora%20de%20Seguros%2C%20Confresa%20MT&amp;query_place_id=ChIJ6X9JrMkJGpMRH5xEN3u1dQM" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Abrir localização no Google Maps</a></div></section>
+   <section data-public-panel="contato" id="contato" class="contact-quote" aria-labelledby="contactQuoteHeading" hidden>
+    <h2 id="contactQuoteHeading">Peça sua cotação</h2>
+    <p class="contact-quote-intro">Escolha o seguro e preencha seus dados. O WhatsApp abre com a mensagem pronta para você revisar e enviar à GERMAX.</p>
+    <div class="contact-quote-layout">
+     <form id="contactQuoteForm">
+      <fieldset>
+       <legend>Qual seguro você procura?</legend>
+       <div class="contact-quote-options">
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro de automóvel" checked>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 2-5h12l2 5v6H4zM4 12h16M7 15h.01M17 15h.01M6 18v2m12-2v2"/></svg>Automóvel</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro de motocicleta">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="m5.5 17 5-7h5l3 7m-8-7 3 7H9m6.5-7-1-4H17M8 10h3"/></svg>Motocicleta</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro de vida">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 3 4v2"/></svg>Vida</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro residencial">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10m-9 10v-6h4v6"/></svg>Residencial</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro empresarial">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 5 2 3 3 0 0 0 4 0 3 3 0 0 0 4 0 3 3 0 0 0 5-2M9 20v-5h6v5"/></svg>Empresarial</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro de saúde">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.5a4.8 4.8 0 0 0-6.8 0L12 7.2l-1.7-1.7a4.8 4.8 0 0 0-6.8 6.8L12 21l8.5-8.7a4.8 4.8 0 0 0 0-6.8Z"/><path d="M5 12h4l2-3 2 5 2-2h4"/></svg>Saúde</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="seguro rural">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14m-7 0V10m0 4C7 14 5 12 5 7c4 1 6 2 7 7Zm0-3c0-4 2-6 7-8 0 5-2 7-7 8Z"/></svg>Rural / Agronegócio</span>
+         </label>
+         <label class="contact-quote-option">
+          <input type="radio" name="quote-category" value="outro tipo de seguro">
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3.5 7-8 9-4.5-2-8-5-8-9V6l8-3Zm0 5v8m-4-4h8"/></svg>Outros seguros</span>
+         </label>
+       </div>
+      </fieldset>
+      <fieldset>
+       <legend>Seus dados para contato</legend>
+       <div class="contact-quote-fields">
+        <label for="contactQuoteName">Nome
+         <input id="contactQuoteName" autocomplete="name" maxlength="100" required>
+        </label>
+        <label for="contactQuotePhone">WhatsApp com DDD
+         <input id="contactQuotePhone" type="tel" autocomplete="tel" maxlength="23" placeholder="(66) 99999-0000" required>
+        </label>
+        <label for="contactQuoteEmail">E-mail <small>(opcional)</small>
+         <input id="contactQuoteEmail" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.com">
+        </label>
+        <label for="contactQuoteCity">Cidade/UF <small>(opcional)</small>
+         <input id="contactQuoteCity" maxlength="100" autocomplete="address-level2" placeholder="Confresa-MT">
+        </label>
+       </div>
+      </fieldset>
+      <label for="contactQuoteNotes">Mensagem <small>(opcional)</small>
+       <textarea id="contactQuoteNotes" maxlength="400" rows="3" placeholder="Ex.: quero cotar o seguro da minha casa." aria-describedby="contactQuoteHint"></textarea>
+      </label>
+      <p id="contactQuoteHint">Evite enviar documentos ou dados de saúde por aqui.</p>
+      <label class="check contact-quote-consent"><input type="checkbox" required><span>Concordo que a GERMAX entre em contato para atender à minha solicitação. <a href="privacidade.html" target="_blank" rel="noopener">Ver privacidade</a></span></label>
+      <button id="contactQuoteSubmit" type="submit" disabled>Continuar no WhatsApp</button>
+     </form>
+     <aside class="contact-quote-aside" aria-label="Prévia da mensagem e etapas do atendimento">
+      <div class="contact-message-preview">
+       <div class="contact-message-header">
+        <img src="favicon-germax.svg" width="40" height="40" alt="">
+        <div><strong>GERMAX Seguros</strong><span id="contactQuoteNumber">(66) 98426-1760</span></div>
+       </div>
+       <p id="contactQuotePreview">Olá! Gostaria de uma cotação de seguro de automóvel.</p>
+      </div>
+      <p class="contact-quote-preview-note">A prévia muda enquanto você preenche. O site não salva os dados da cotação.</p>
+      <h3>O que acontece depois</h3>
+      <ol>
+       <li>Você revisa e envia a mensagem no WhatsApp.</li>
+       <li>A GERMAX conversa com você para entender sua necessidade.</li>
+       <li>Você recebe as opções e decide com calma.</li>
+      </ol>
+      <p>Prefere falar direto? <a id="contactQuoteWhatsApp" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="mailto:germaxcorretora@outlook.com">germaxcorretora@outlook.com</a></p>
+     </aside>
+    </div>
+   </section>
    <section data-public-panel="seguros" id="seguros" hidden>
     <p class="eyebrow">
      SOLUÇÕES

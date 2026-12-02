@@ -135,6 +135,7 @@ async function api(path,method='GET',data){
 async function loadConfig(){
  config=await api('config');paint(config.theme);
  loadInstitutional();
+ if(typeof updateContactQuoteNumber==='function')updateContactQuoteNumber(config.whatsapp);
  try{await loadPublicEnhancements();}catch(e){console.warn(e.message);}
  if(/^\d{10,15}$/.test(config.whatsapp)){const w=$('whatsapp');if(w){w.href='https://wa.me/'+config.whatsapp;w.hidden=false;}document.querySelectorAll('.slide-secondary').forEach(a=>a.href='https://wa.me/'+config.whatsapp);}
 }
