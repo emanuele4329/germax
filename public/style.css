@@ -556,3 +556,60 @@ footer span{color:var(--muted)}
     white-space: normal;
   }
 }
+
+.help-chat { max-width: 1120px; }
+.help-chat > h2 { margin: 0; }
+.help-chat > p { color: var(--muted); margin: 8px 0 20px; }
+.help-chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.help-chat-panel { min-width: 0; margin: 0; }
+.help-chat-panel h3 { margin: 0; }
+.help-chat-panel > p { color: var(--muted); font-size: .9em; }
+.help-chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-chat-suggestions button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .875em;
+}
+.help-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 84px;
+  max-height: 360px;
+  overflow: auto;
+  list-style: none;
+  padding: 8px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.help-chat-log:empty { display: none; }
+.help-chat-log li { max-width: 92%; padding: 7px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.help-chat-log li p { margin: 4px 0; }
+.help-chat-log li a { text-decoration: underline; }
+.help-chat-user { align-self: flex-end; background: var(--banner-bg); }
+.help-chat-bot { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); }
+.help-chat-select { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .875em; }
+.help-chat-select input { width: auto; margin: 0; }
+.help-chat-panel form { border: 0; margin: 0; padding: 0; }
+.help-chat-panel form textarea { min-height: 52px; font-size: max(16px, 1em); }
+.help-chat-panel button:disabled { opacity: .55; cursor: default; }
+.help-chat-status:empty { display: none; }
+#helpChatSummaryForm { margin-top: 12px; }
+@media (max-width: 760px) {
+  .help-chat-layout { grid-template-columns: minmax(0, 1fr); }
+  body:has(#minhas-duvidas:not([hidden])) :is(.floating, .assistant-toggle) {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin: 12px auto;
+  }
+}

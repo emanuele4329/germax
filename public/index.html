@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-germax.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link href="style.css?v=28" rel="stylesheet"/>
+  <link href="style.css?v=29" rel="stylesheet"/>
   <script defer="" src="appearance.js?v=17">
   </script>
   <script defer src="enhancements.js?v=19"></script>
@@ -19,6 +19,7 @@
   <script defer src="carousel.js?v=17"></script>
   <script defer src="menu.js?v=19"></script>
   <script defer src="seguro-quiz.js?v=1"></script>
+  <script defer src="duvidas.js?v=1"></script>
   <link rel="manifest" href="/manifest.webmanifest?v=2">
   <meta name="theme-color" content="#151515">
   <script defer src="extras.js?v=17"></script>
@@ -142,8 +143,44 @@
     </form>
     <div class="contact-quote-channels">
      <h3>Outros canais de contato</h3>
+     <a href="#minhas-duvidas">Abrir chat de dúvidas</a>
      <a id="contactQuoteWhatsApp" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">Abrir conversa no WhatsApp</a>
      <a href="mailto:germaxcorretora@outlook.com">germaxcorretora@outlook.com</a>
+    </div>
+   </section>
+   <section id="minhas-duvidas" data-public-panel="minhas-duvidas" class="help-chat" aria-labelledby="helpChatTitle" hidden>
+    <h2 id="helpChatTitle" tabindex="-1">Minha lista de dúvidas</h2>
+    <p>Faça perguntas ao assistente automático e reúna suas dúvidas em uma mensagem para a GERMAX.</p>
+    <div class="help-chat-layout">
+     <div class="help-chat-panel tile">
+      <h3>Conversa com o assistente</h3>
+      <p id="helpChatHint">Escreva sobre seguros, cotação ou atendimento. Evite colocar documentos, senhas e dados de saúde.</p>
+      <div class="help-chat-suggestions" aria-label="Sugestões de perguntas">
+       <button type="button" data-help-prompt="Como peço uma cotação?" disabled>Como pedir cotação?</button>
+       <button type="button" data-help-prompt="O que é franquia?" disabled>O que é franquia?</button>
+       <button type="button" data-help-prompt="O que devo conferir em um seguro residencial?" disabled>Seguro residencial</button>
+       <button type="button" data-help-prompt="Onde vejo meu protocolo?" disabled>Onde está meu protocolo?</button>
+      </div>
+      <ol id="helpChatLog" class="help-chat-log" role="log" aria-label="Mensagens da conversa" aria-live="polite" aria-relevant="additions" tabindex="0"></ol>
+      <form id="helpChatForm">
+       <label for="helpChatInput">Sua pergunta</label>
+       <textarea id="helpChatInput" rows="2" maxlength="240" aria-describedby="helpChatHint" placeholder="Ex.: como funciona a franquia do seguro auto?" required></textarea>
+       <button id="helpChatAsk" type="submit" disabled>Perguntar</button>
+      </form>
+      <p id="helpChatStatus" role="status" class="help-chat-status"></p>
+     </div>
+     <div class="help-chat-panel tile">
+      <h3>Enviar dúvidas à GERMAX</h3>
+      <p>Marque na conversa quais perguntas quer juntar. Você pode revisar o resumo no WhatsApp antes de enviar.</p>
+      <p id="helpChatCount">Nenhuma pergunta selecionada.</p>
+      <button type="button" id="helpChatBuild" disabled>Gerar resumo</button>
+      <p id="helpChatSummaryStatus" role="status" class="help-chat-status"></p>
+      <form id="helpChatSummaryForm" hidden>
+       <label for="helpChatSummary">Resumo editável</label>
+       <textarea id="helpChatSummary" rows="6" maxlength="1200" required></textarea>
+       <button id="helpChatSend" type="submit">Continuar no WhatsApp</button>
+      </form>
+     </div>
     </div>
    </section>
    <section data-public-panel="seguros" id="seguros" hidden>
@@ -156,7 +193,7 @@
     <p>
      Modalidades sugeridas, sujeitas à confirmação da corretora.
     </p>
-    <p><a class="button" href="#quiz-seguros">Qual seguro combina comigo?</a></p>
+    <p><a class="button" href="#quiz-seguros">Qual seguro combina comigo?</a> <a class="button" href="#minhas-duvidas">Tirar dúvidas</a></p>
     <div class="grid" id="services">
     </div>
    </section>
@@ -268,6 +305,6 @@
    WhatsApp
   </a>
  <button class="assistant-toggle" id="assistantToggle" type="button" aria-expanded="false" aria-controls="assistantPanel">Assistente GERMAX</button>
-  <aside class="assistant-panel" id="assistantPanel" hidden aria-label="Assistente GERMAX"><h3>Como podemos ajudar?</h3><p>Assistente de navegação. Escolha uma opção abaixo.</p><a class="button" href="conta.html#simulador">Solicitar cotação</a><a class="button" href="index.html#seguros">Conhecer seguros</a><a class="button" href="conta.html#protocolos">Acompanhar atendimento</a><a class="button" id="assistantContact" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">Falar com a equipe</a><button type="button" id="closeAssistant">Fechar</button></aside>
+  <aside class="assistant-panel" id="assistantPanel" hidden aria-label="Assistente GERMAX"><h3>Como podemos ajudar?</h3><p>Assistente de navegação. Escolha uma opção abaixo.</p><a class="button" href="conta.html#simulador">Solicitar cotação</a><a class="button" href="index.html#seguros">Conhecer seguros</a><a class="button" href="conta.html#protocolos">Acompanhar atendimento</a><a class="button" href="#minhas-duvidas">Tirar dúvidas no chat</a><a class="button" id="assistantContact" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">Falar com a equipe</a><button type="button" id="closeAssistant">Fechar</button></aside>
  </body>
 </html>
