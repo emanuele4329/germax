@@ -124,13 +124,17 @@ function paint(theme){
    el.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+seasonalShapes[selected.shape]+'"/></svg>';decor.append(el);
  }}
 }
-async function api(path,method='GET',data){
+async function api(path,method='GET',data,headers={}){
  let response;
- try{response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',...(data===undefined?{}:{body:JSON.stringify(data)})});}
+ try{response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',...headers},credentials:'same-origin',...(data===undefined?{}:{body:JSON.stringify(data)})});}
  catch{throw Error('Sem conexão com o servidor. Abra o site publicado no Render, não o arquivo da pasta Downloads.');}
  const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor. Verifique os Logs do Render.'}));
  if(!response.ok)throw Error(payload.error||'Falha na operação');
  return payload;
+}
+async function writeReview(path,method,data){
+ const {token}=await api('reviews/csrf');
+ return api(path,method,data,{'X-CSRF-Token':token});
 }
 async function loadConfig(){
  config=await api('config');paint(config.theme);
@@ -197,11 +201,37 @@ function scheduleForm(){
 }
 function contactForm(){return form('contactForm','<h3>WhatsApp da empresa</h3><label>Número com DDI e DDD<input name="whatsapp" value="'+esc(config.whatsapp)+'" required></label>','Salvar contato');}
 function renderReviews(reviews){
- if(!$('reviews'))return;
- const visible=reviews.filter(x=>x.approved);
+ const container=$('reviews');
+ if(!container)return;
+ const visible=reviews.filter(r=>r.approved&&Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5);
  const score=$('reviewSummary');
- if(score)score.textContent=visible.length?(visible.reduce((sum,x)=>sum+x.rating,0)/visible.length).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 · '+visible.length+(visible.length===1?' avaliação':' avaliações'):'Seja o primeiro a compartilhar sua experiência.';
- $('reviews').innerHTML=visible.map(r=>`<article class="tile review-card"><div class="review-stars" aria-label="${r.rating} de 5 estrelas">${'★'.repeat(r.rating)}<span>${'☆'.repeat(5-r.rating)}</span></div><p>${esc(r.comment)}</p><div class="review-author"><span class="avatar" aria-hidden="true">${esc(String(r.name||'Cliente').slice(0,1).toUpperCase())}</span><div><strong>${esc(r.name||'Cliente')}</strong><small>${r.created_at?esc(new Date(r.created_at).toLocaleDateString('pt-BR')):''}</small></div></div></article>`).join('')||'<p class="empty-reviews">Nenhuma avaliação publicada ainda.</p>';
+ if(score)score.textContent=visible.length?(visible.reduce((sum,r)=>sum+r.rating,0)/visible.length).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 · '+visible.length+(visible.length===1?' avaliação':' avaliações'):'Seja o primeiro a compartilhar sua experiência.';
+ function element(tag,text,className=''){
+  const node=document.createElement(tag);
+  if(text)node.textContent=text;
+  if(className)node.className=className;
+  return node;
+ }
+ if(!visible.length){
+  container.replaceChildren(element('p','Nenhuma avaliação publicada ainda.','empty-reviews'));
+  return;
+ }
+ const cards=visible.map(review=>{
+  const name=review.name||'Cliente';
+  const card=element('article','','tile review-card');
+  const stars=element('div','★'.repeat(review.rating),'review-stars');
+  stars.setAttribute('aria-label',review.rating+' de 5 estrelas');
+  stars.append(element('span','☆'.repeat(5-review.rating)));
+  const author=element('div','','review-author');
+  const avatar=element('span',name.slice(0,1).toUpperCase(),'avatar');
+  avatar.setAttribute('aria-hidden','true');
+  const details=element('div');
+  details.append(element('strong',name),element('small',review.created_at?fmtDate(review.created_at):''));
+  author.append(avatar,details);
+  card.append(stars,element('p',review.comment),author);
+  return card;
+ });
+ container.replaceChildren(...cards);
 }
 function requestCards(req,admin=false){
  return req.map(r=>{
@@ -272,7 +302,7 @@ async function refresh(){
  }else{
    clientTab=tabFromHash()||clientTab;
    body+=panel('solicitacoes',form('request','<h3>Nova solicitação</h3><label>Tipo<select name="kind"><option value="Cotacao">Cotação</option><option value="Assistencia">Assistência</option></select></label><label>Categoria<select name="category">'+options(categories)+'</select></label><label>Descrição<textarea name="description" required></textarea></label>','Enviar solicitação'));
-   body+=panel('avaliar',form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Sua nota, comentário e primeiro nome serão publicados. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação'));
+   body+=panel('avaliar',form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Após aprovação, sua nota, comentário e primeiro nome serão publicados. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação'));
    body+=panel('protocolos',`<h3>Meus protocolos</h3>
     <div id="quoteConfirmation" class="quote-confirmation" tabindex="-1" hidden>
      <p role="status"></p>
@@ -297,7 +327,7 @@ async function refresh(){
    bind('scheduleForm',async d=>{await api('appearance','PATCH',{whatsapp:config.whatsapp,schedule:d.enabled?{theme:d.scheduledTheme,start:d.start,end:d.end}:null});await loadConfig();await refresh();message('Agendamento salvo.');});
    bind('contactForm',async d=>{await api('appearance','PATCH',{whatsapp:d.whatsapp.replace(/\D/g,''),schedule:config.schedule});await loadConfig();await refresh();message('Contato salvo.');});
    req.forEach(r=>bind('req'+r.id,async d=>{await api('requests/'+r.id,'PATCH',d);await refresh();message('Solicitação atualizada.');}));
-   host.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{try{await api('reviews/'+b.dataset.review,'PATCH',{approved:b.dataset.approved==='true'});await refresh();message('Avaliação atualizada.');}catch(e){message(e.message);}});
+   host.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{try{await writeReview('reviews/'+b.dataset.review,'PATCH',{approved:b.dataset.approved==='true'});await refresh();message('Avaliação atualizada.');}catch(e){message(e.message);}});
  }else{
    host.querySelectorAll('[data-reply-to-protocol]').forEach(button=>button.onclick=()=>{
     const protocol=$('chatRequest');
@@ -309,7 +339,7 @@ async function refresh(){
    bind('request',d=>submitCustomerRequest(
     d, $('request'), d.kind==='Cotacao'?'Cotação enviada':'Solicitação registrada'
    ));
-   bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação publicada! Ela já está disponível na página de avaliações.');});
+   bind('review',async d=>{await writeReview('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação enviada. Ela aparecerá no site após a aprovação da equipe.');});
  }
 }
 function showGoogleNotice(){
