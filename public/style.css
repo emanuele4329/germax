@@ -364,31 +364,3 @@ footer span{color:var(--muted)}
   .quiz-heading { gap: 10px; }
   .quiz-heading img { width: 38px; height: 38px; }
 }
-
-a.button.demo-link {
-  border: 1px solid var(--accent);
-  background: var(--surface);
-  color: var(--ink);
-  white-space: nowrap;
-}
-a.button.demo-link:hover,
-a.button.demo-link[aria-current="page"] {
-  background: var(--accent);
-  color: var(--button-ink);
-}
-.demo-tour { max-width: 680px; margin-inline: auto; }
-.demo-tour > h2 { margin-block: 0 8px; }
-.demo-progress { color: var(--muted); font-weight: 600; }
-.demo-step { padding: 0; }
-.demo-step h3 { margin-top: 0; }
-.demo-step button[type="submit"] { width: auto; }
-.demo-history { padding-inline-start: 22px; }
-.demo-history li + li { margin-top: 6px; }
-#demoReply { margin-block: 16px; white-space: normal; }
-#demoReply h4 { margin-bottom: 4px; }
-#demoReply p { margin-top: 0; }
-.demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.demo-exit { text-decoration: underline; }
-body:has(#experimentar:not([hidden])) #whatsapp,
-body:has(#experimentar:not([hidden])) #assistantToggle,
-body:has(#experimentar:not([hidden])) #assistantPanel { display: none; }

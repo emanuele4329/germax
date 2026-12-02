@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-germax.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link href="style.css?v=20" rel="stylesheet"/>
+  <link href="style.css?v=19" rel="stylesheet"/>
   <script defer="" src="appearance.js?v=17">
   </script>
   <script defer src="enhancements.js?v=19"></script>
@@ -18,7 +18,6 @@
   <script defer src="carousel.js?v=17"></script>
   <script defer src="menu.js?v=17"></script>
   <script defer src="seguro-quiz.js?v=1"></script>
-  <script defer src="demo-tour.js?v=1"></script>
   <link rel="manifest" href="/manifest.webmanifest?v=2">
   <meta name="theme-color" content="#151515">
   <script defer src="extras.js?v=17"></script>
@@ -34,7 +33,6 @@
     <button aria-pressed="false" id="modeToggle" type="button">
      Modo escuro
     </button>
-    <a id="demoTourLink" class="button demo-link" data-public-tab="experimentar" href="#experimentar">Experimentar a GERMAX</a>
     <a id="homeAccountLink" class="button account-link" href="conta.html" rel="noopener" target="_blank">
      Minha conta / Cadastro
     </a>
@@ -65,58 +63,6 @@
   <div class="carousel-controls" aria-label="Controles do carrossel"><button id="slidePrev" type="button" aria-label="Foto anterior">‹</button><div class="carousel-dots"><button type="button" data-slide="0" aria-label="Mostrar foto 1" aria-current="true"></button><button type="button" data-slide="1" aria-label="Mostrar foto 2" aria-current="false"></button><button type="button" data-slide="2" aria-label="Mostrar foto 3" aria-current="false"></button></div><button id="slideNext" type="button" aria-label="Próxima foto">›</button><button id="slidePause" type="button" aria-label="Pausar apresentação">Ⅱ</button></div>
 </section>
    <div class="location-shortcut" data-public-panel="inicio"><a class="button location-button" href="#localizacao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Localização / Como chegar</a><span>Atendimento em Confresa, MT</span></div>
-   <section data-public-panel="experimentar" id="experimentar" hidden aria-labelledby="demoTourHeading">
-    <div class="demo-tour">
-     <p class="eyebrow">DEMONSTRAÇÃO · CERCA DE 60 SEGUNDOS</p>
-     <h2 id="demoTourHeading" tabindex="-1">Experimentar a GERMAX</h2>
-     <p>Envie uma cotação fictícia e acompanhe a resposta da equipe. Você pode experimentar sem criar conta, e a demonstração não envia uma solicitação real.</p>
-     <p id="demoProgress" class="demo-progress">Etapa 1 de 3 · Cotação</p>
-     <section class="demo-step" id="demoQuote" aria-labelledby="demoQuoteHeading">
-      <form id="demoQuoteForm">
-       <h3 id="demoQuoteHeading" tabindex="-1">Escolha uma cotação de exemplo</h3>
-       <label for="demoScenario">Tipo de seguro</label>
-       <select id="demoScenario" aria-describedby="demoScenarioDetails">
-        <option value="automovel">Automóvel</option>
-        <option value="residencial">Residencial</option>
-        <option value="empresarial">Empresarial</option>
-       </select>
-       <p id="demoScenarioDetails">Carro de passeio usado no dia a dia em Confresa.</p>
-       <button type="submit">Simular envio</button>
-      </form>
-     </section>
-     <section class="demo-step" id="demoConfirmation" aria-labelledby="demoConfirmationHeading" hidden>
-      <div class="tile">
-       <h3 id="demoConfirmationHeading" tabindex="-1">Cotação de demonstração registrada</h3>
-       <div class="quote-confirmation">
-        <p>Protocolo fictício DEMO-001</p>
-        <img class="quote-mascot" data-src="/falcao-animado.webp?v=2&amp;uso=demonstracao" width="64" height="64" alt="">
-       </div>
-       <button type="button" id="demoOpenProtocol">Acompanhar protocolo</button>
-      </div>
-     </section>
-     <section class="demo-step" id="demoProtocol" aria-labelledby="demoProtocolHeading" hidden>
-      <div class="tile">
-       <h3 id="demoProtocolHeading" tabindex="-1">Protocolo de demonstração DEMO-001</h3>
-       <p id="demoProtocolCategory"></p>
-       <div class="protocol-next" role="status">
-        <p><strong id="demoStatus">Recebido</strong></p>
-        <p id="demoNext"></p>
-       </div>
-       <h4>Histórico do protocolo</h4>
-       <ol id="demoHistory" class="demo-history"></ol>
-       <div class="protocol-response" id="demoReply" hidden>
-        <h4 id="demoReplyHeading" tabindex="-1">Resposta simulada da equipe</h4>
-        <p id="demoReplyText"></p>
-       </div>
-       <div class="demo-actions">
-        <button type="button" id="demoAdvance">Ver atualização</button>
-        <button type="button" id="demoRestart" class="text-button">Recomeçar</button>
-        <a href="#inicio" class="demo-exit">Voltar ao início</a>
-       </div>
-      </div>
-     </section>
-    </div>
-   </section>
    <section data-public-panel="localizacao" id="localizacao" hidden><p class="eyebrow">ATENDIMENTO PRESENCIAL</p><h2>Visite a GERMAX</h2><div class="tile"><h3>GERMAX — Confresa, MT</h3><p>Av. Canaã, Confresa — MT, CEP 78652-000</p><a class="button location-button" href="https://www.google.com/maps/search/?api=1&amp;query=Germax%20Corretora%20de%20Seguros%2C%20Confresa%20MT&amp;query_place_id=ChIJ6X9JrMkJGpMRH5xEN3u1dQM" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Abrir localização no Google Maps</a></div></section>
    <section data-public-panel="seguros" id="seguros" hidden>
     <p class="eyebrow">
