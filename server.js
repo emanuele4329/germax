@@ -2,6 +2,7 @@ import 'dotenv/config';
 import {installExtensions} from './extensions.js';
 import {installMore} from './more.js';
 import {installGoogleAuth} from './google-auth.js';
+import {installReviews} from './reviews.js';
 import { fileURLToPath } from 'node:url'; import { existsSync } from 'node:fs'; import path from 'node:path';
 import express from 'express'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import session from 'express-session'; import connectPg from 'connect-pg-simple'; import helmet from 'helmet'; import {rateLimit} from 'express-rate-limit'; import {readFile} from 'node:fs/promises';
 const publicDir=fileURLToPath(new URL('./public/',import.meta.url)); const home=path.join(publicDir,'index.html'); if(!existsSync(home))throw Error('Arquivo public/index.html ausente');
@@ -70,14 +71,14 @@ app.get('/api/requests',auth,wrap(async(req,res)=>{
 }));
 app.post('/api/requests',auth,wrap(async(q,s)=>{let {kind,category,description}=q.body;if(!['Cotacao','Assistencia'].includes(kind)||!str(category,100)||!str(description))return s.status(400).json({error:'Preencha os campos'});s.json((await pool.query('INSERT INTO requests(user_id,kind,category,description) VALUES($1,$2,$3,$4) RETURNING id',[q.session.user.id,kind,category,description])).rows[0]);}));
 app.patch('/api/requests/:id',admin,wrap(async(q,s)=>{let {status,response,assigned}=q.body;if(!['Recebido','Em analise','Em atendimento','Aguardando cliente','Concluido'].includes(status)||typeof response!=='string'||response.length>2000||typeof assigned!=='string'||assigned.length>120)return s.status(400).json({error:'Dados invalidos'});await pool.query('UPDATE requests SET status=$1,response=$2,assigned=$3 WHERE id=$4',[status,response,assigned,q.params.id]);s.json({ok:true});}));
-app.get('/api/reviews',wrap(async(q,s)=>{
- const isAdmin=q.session.user?.role==='admin';
- const rows=(await pool.query("SELECT r.id,r.rating,r.comment,r.approved,r.created_at,"+(isAdmin?"u.name":"split_part(trim(u.name),' ',1) AS name")+" FROM reviews r JOIN users u ON u.id=r.user_id "+(isAdmin?'':'WHERE approved=true')+' ORDER BY r.id DESC')).rows;
- s.json(rows);
-}));
-app.post('/api/reviews',auth,wrap(async(q,s)=>{if(q.session.user.role!=='client')return s.status(403).json({error:'Avaliações são exclusivas de clientes'});let {rating,comment,publicConsent}=q.body;if(!Number.isInteger(rating)||rating<1||rating>5||!str(comment)||publicConsent!=='on')return s.status(400).json({error:'Informe nota, comentário e confirme a publicação'});await pool.query('INSERT INTO reviews(user_id,rating,comment,approved) VALUES($1,$2,$3,true)',[q.session.user.id,rating,comment.trim()]);s.status(201).json({ok:true,published:true});}));
-app.patch('/api/reviews/:id',admin,wrap(async(q,s)=>{await pool.query('UPDATE reviews SET approved=$1 WHERE id=$2',[q.body.approved===true,q.params.id]);s.json({ok:true});}));
+installReviews(app,pool,{auth,admin,wrap,sessionSecret:process.env.SESSION_SECRET});
 app.get('/api/clients',admin,wrap(async(q,s)=>s.json((await pool.query("SELECT id,name,email FROM users WHERE role='client' ORDER BY id DESC")).rows)));
 installExtensions(app,pool,{wrap,auth,admin,setting,setSetting});
 installMore(app,pool,{wrap,auth,admin,setting,setSetting});
-app.use((e,q,s,n)=>{console.error(e.message);s.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Email ja cadastrado':'Falha no servidor'});});app.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('GERMAX online'));
+app.use('/api',(req,res)=>res.status(404).json({error:'Recurso não encontrado.'}));
+app.use((e,q,s,n)=>{
+ if(e.type==='entity.parse.failed')return s.status(400).json({error:'JSON inválido.'});
+ if(e.type==='entity.too.large')return s.status(413).json({error:'Dados acima do tamanho permitido.'});
+ console.error(e.message);
+ s.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Email ja cadastrado':'Falha no servidor'});
+});app.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('GERMAX online'));
