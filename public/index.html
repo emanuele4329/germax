@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-germax.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link href="style.css?v=23" rel="stylesheet"/>
+  <link href="style.css?v=24" rel="stylesheet"/>
   <script defer="" src="appearance.js?v=17">
   </script>
   <script defer src="enhancements.js?v=19"></script>
@@ -66,12 +66,14 @@
    <div class="location-shortcut" data-public-panel="inicio"><a class="button location-button" href="#localizacao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Localização / Como chegar</a><span>Atendimento em Confresa, MT</span></div>
    <section data-public-panel="localizacao" id="localizacao" hidden><p class="eyebrow">ATENDIMENTO PRESENCIAL</p><h2>Visite a GERMAX</h2><div class="tile"><h3>GERMAX — Confresa, MT</h3><p>Av. Canaã, Confresa — MT, CEP 78652-000</p><a class="button location-button" href="https://www.google.com/maps/search/?api=1&amp;query=Germax%20Corretora%20de%20Seguros%2C%20Confresa%20MT&amp;query_place_id=ChIJ6X9JrMkJGpMRH5xEN3u1dQM" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Abrir localização no Google Maps</a></div></section>
    <section data-public-panel="contato" id="contato" class="contact-quote" aria-labelledby="contactQuoteHeading" hidden>
-    <h2 id="contactQuoteHeading">Peça sua cotação</h2>
-    <p class="contact-quote-intro">Escolha o seguro e preencha seus dados. O WhatsApp abre com a mensagem pronta para você revisar e enviar à GERMAX.</p>
-    <div class="contact-quote-layout">
-     <form id="contactQuoteForm">
+    <div class="contact-quote-heading">
+     <h2 id="contactQuoteHeading">Cotação pelo WhatsApp</h2>
+     <p>Escolha um seguro e prepare sua mensagem para conversar com a GERMAX.</p>
+    </div>
+    <form id="contactQuoteForm">
+     <div class="contact-quote-details">
       <fieldset>
-       <legend>Qual seguro você procura?</legend>
+       <legend>Escolha o tipo de seguro</legend>
        <div class="contact-quote-options">
          <label class="contact-quote-option">
           <input type="radio" name="quote-category" value="seguro de automóvel" checked>
@@ -108,7 +110,7 @@
        </div>
       </fieldset>
       <fieldset>
-       <legend>Seus dados para contato</legend>
+       <legend>Dados para retorno</legend>
        <div class="contact-quote-fields">
         <label for="contactQuoteName">Nome
          <input id="contactQuoteName" autocomplete="name" maxlength="100" required>
@@ -128,26 +130,20 @@
        <textarea id="contactQuoteNotes" maxlength="400" rows="3" placeholder="Ex.: quero cotar o seguro da minha casa." aria-describedby="contactQuoteHint"></textarea>
       </label>
       <p id="contactQuoteHint">Evite enviar documentos ou dados de saúde por aqui.</p>
+     </div>
+     <div class="contact-quote-review">
+      <h3>Confira sua mensagem</h3>
+      <p class="contact-quote-recipient"><img src="favicon-germax.svg" width="28" height="28" alt=""><span>Para GERMAX Seguros <span id="contactQuoteNumber">(66) 98426-1760</span></span></p>
+      <p id="contactQuotePreview">Olá! Gostaria de uma cotação de seguro de automóvel.</p>
+      <p class="contact-quote-preview-note">Você poderá revisar a mensagem no WhatsApp antes de enviar. O site não salva os dados preenchidos.</p>
       <label class="check contact-quote-consent"><input type="checkbox" required><span>Concordo que a GERMAX entre em contato para atender à minha solicitação. <a href="privacidade.html" target="_blank" rel="noopener">Ver privacidade</a></span></label>
       <button id="contactQuoteSubmit" type="submit" disabled>Continuar no WhatsApp</button>
-     </form>
-     <aside class="contact-quote-aside" aria-label="Prévia da mensagem e etapas do atendimento">
-      <div class="contact-message-preview">
-       <div class="contact-message-header">
-        <img src="favicon-germax.svg" width="40" height="40" alt="">
-        <div><strong>GERMAX Seguros</strong><span id="contactQuoteNumber">(66) 98426-1760</span></div>
-       </div>
-       <p id="contactQuotePreview">Olá! Gostaria de uma cotação de seguro de automóvel.</p>
-      </div>
-      <p class="contact-quote-preview-note">A prévia muda enquanto você preenche. O site não salva os dados da cotação.</p>
-      <h3>O que acontece depois</h3>
-      <ol>
-       <li>Você revisa e envia a mensagem no WhatsApp.</li>
-       <li>A GERMAX conversa com você para entender sua necessidade.</li>
-       <li>Você recebe as opções e decide com calma.</li>
-      </ol>
-      <p>Prefere falar direto? <a id="contactQuoteWhatsApp" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="mailto:germaxcorretora@outlook.com">germaxcorretora@outlook.com</a></p>
-     </aside>
+     </div>
+    </form>
+    <div class="contact-quote-channels">
+     <h3>Outros canais de contato</h3>
+     <a id="contactQuoteWhatsApp" href="https://wa.me/5566984261760" target="_blank" rel="noopener noreferrer">Abrir conversa no WhatsApp</a>
+     <a href="mailto:germaxcorretora@outlook.com">germaxcorretora@outlook.com</a>
     </div>
    </section>
    <section data-public-panel="seguros" id="seguros" hidden>
