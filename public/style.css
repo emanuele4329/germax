@@ -294,13 +294,11 @@ footer span{color:var(--muted)}
   height: auto;
   margin: 0 -4px 0 0;
   pointer-events: none;
-  animation: falcon-flight 2.35s ease-in-out both;
+  animation: mascot-appear .3s ease-out both;
 }
-@keyframes falcon-flight {
-  0% { transform: translate(-8px, 7px) rotate(-4deg); }
-  42% { transform: translate(1px, -8px) rotate(-3deg); }
-  72% { transform: translate(3px, -2px) rotate(2deg); }
-  100% { transform: translate(0, 0) rotate(0); }
+@keyframes mascot-appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .account-falcon { display: none; }
@@ -376,13 +374,12 @@ footer span{color:var(--muted)}
   inset: 0 8px auto auto;
   object-fit: contain;
   pointer-events: none;
-  animation: quote-falcon-glide 2.8s ease-in-out both;
+  animation: quote-mascot-appear 2.8s ease-in-out both;
 }
-@keyframes quote-falcon-glide {
-  0% { opacity: 0; transform: translate(-8px, 7px); }
-  20% { opacity: 1; }
-  65% { opacity: 1; transform: translate(0, -5px); }
-  100% { opacity: 0; transform: translate(5px, -6px); visibility: hidden; }
+@keyframes quote-mascot-appear {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .quote-mascot { display: none; }

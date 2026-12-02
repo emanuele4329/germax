@@ -165,7 +165,7 @@ function showAccess(){
    <div id="loginView">
      ${form('clientLogin',`<div class="access-card-heading">
       <h3 tabindex="-1">Entrar na minha conta</h3>
-      <img class="account-falcon" src="/falcao-animado.webp?v=2" width="72" height="72" alt="" loading="lazy" decoding="async">
+      <img class="account-falcon" src="/falcao-animado.webp?v=3" width="72" height="72" alt="" loading="lazy" decoding="async">
      </div>`+base,'Entrar')}
      ${googleLink}
      <p class="access-switch">Não tem uma conta? <button type="button" class="text-button" id="showRegister">Cadastre-se</button></p>
@@ -276,7 +276,7 @@ async function refresh(){
    body+=panel('protocolos',`<h3>Meus protocolos</h3>
     <div id="quoteConfirmation" class="quote-confirmation" tabindex="-1" hidden>
      <p role="status"></p>
-     <img class="quote-mascot" data-src="/falcao-animado.webp?v=2&amp;uso=cotacao" width="64" height="64" alt="">
+     <img class="quote-mascot" data-src="/falcao-animado.webp?v=3&amp;uso=cotacao" width="64" height="64" alt="">
     </div>`+requestCards(req));
  }
  const host=$(role==='admin'?'adminAccount':'account');
