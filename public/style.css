@@ -527,24 +527,3 @@ footer span{color:var(--muted)}
 .technical-lead-card h4 { margin: 0; font-size: 1.125em; }
 .technical-lead-card p { margin: 4px 0 8px; color: var(--muted); }
 .technical-lead-card a { text-decoration: underline; text-underline-offset: 3px; }
-
-.mobile-contact-link { display: none; }
-@media (max-width: 900px) {
-  .mobile-contact-link {
-    display: flex;
-    flex: 0 0 100%;
-    order: 3;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    color: var(--ink);
-    font-weight: 700;
-    text-align: center;
-  }
-  .mobile-contact-link:hover,
-  .mobile-contact-link[aria-current="page"] { background: var(--banner-bg); }
-  .mobile-contact-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-}
