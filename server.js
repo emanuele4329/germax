@@ -53,7 +53,21 @@ app.post('/api/admins',admin,wrap(async(q,s)=>{
  await pool.query('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4)',[name.trim(),email.trim().toLowerCase(),await bcrypt.hash(password,12),'admin']);s.status(201).json({ok:true});
 }));
 app.post('/api/logout',(q,s,n)=>q.session.destroy(err=>{if(err)return n(err);s.clearCookie('connect.sid',{path:'/',httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'});s.json({ok:true});}));
-app.get('/api/requests',auth,wrap(async(q,s)=>s.json((await pool.query(q.session.user.role==='admin'?'SELECT r.*,u.name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC':'SELECT * FROM requests WHERE user_id=$1 ORDER BY id DESC',q.session.user.role==='admin'?[]:[q.session.user.id])).rows)));
+app.get('/api/requests',auth,wrap(async(req,res)=>{
+ const sql=req.session.user.role==='admin'
+  ? 'SELECT r.*,u.name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC'
+  : `SELECT r.*, COALESCE((
+       SELECT json_agg(json_build_object(
+         'status', event.status,
+         'response_changed', event.response_changed,
+         'created_at', event.created_at
+       ) ORDER BY event.id)
+       FROM germax_request_events event WHERE event.request_id=r.id
+     ), '[]'::json) AS history
+     FROM requests r WHERE r.user_id=$1 ORDER BY r.id DESC`;
+ const params=req.session.user.role==='admin'?[]:[req.session.user.id];
+ res.json((await pool.query(sql,params)).rows);
+}));
 app.post('/api/requests',auth,wrap(async(q,s)=>{let {kind,category,description}=q.body;if(!['Cotacao','Assistencia'].includes(kind)||!str(category,100)||!str(description))return s.status(400).json({error:'Preencha os campos'});s.json((await pool.query('INSERT INTO requests(user_id,kind,category,description) VALUES($1,$2,$3,$4) RETURNING id',[q.session.user.id,kind,category,description])).rows[0]);}));
 app.patch('/api/requests/:id',admin,wrap(async(q,s)=>{let {status,response,assigned}=q.body;if(!['Recebido','Em analise','Em atendimento','Aguardando cliente','Concluido'].includes(status)||typeof response!=='string'||response.length>2000||typeof assigned!=='string'||assigned.length>120)return s.status(400).json({error:'Dados invalidos'});await pool.query('UPDATE requests SET status=$1,response=$2,assigned=$3 WHERE id=$4',[status,response,assigned,q.params.id]);s.json({ok:true});}));
 app.get('/api/reviews',wrap(async(q,s)=>{

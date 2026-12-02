@@ -19,11 +19,50 @@ function applyPublicEnhancements(){
  });
 }
 async function loadPublicEnhancements(){siteContent=await api('site-content');applyPublicEnhancements();}
-function protocolTimeline(status){
- const sequence=['Recebido','Em analise','Em atendimento','Aguardando cliente','Concluido'];
- const labels=['Recebido','Em análise','Em atendimento','Aguardando cliente','Concluído'];
- const index=sequence.indexOf(status);
- return '<ol class="protocol-timeline" aria-label="Etapas do atendimento">'+labels.map((label,i)=>'<li class="'+(i===index?'current':i<index?'done':'pending')+'" '+(i===index?'aria-current="step"':'')+'>'+esc(label)+'</li>').join('')+'</ol>';
+const protocolStates = {
+ 'Recebido': {label: 'Recebido', next: 'A GERMAX vai revisar sua solicitação.'},
+ 'Em analise': {label: 'Em análise', next: 'A equipe está conferindo as informações e vai atualizar este protocolo.'},
+ 'Em atendimento': {label: 'Em atendimento', next: 'A equipe está cuidando do atendimento. Confira a orientação da GERMAX para saber mais.'},
+ 'Aguardando cliente': {label: 'Aguardando você', next: 'Confira a orientação abaixo e envie o que foi pedido pelo chat deste protocolo.'},
+ 'Concluido': {label: 'Concluído', next: 'O atendimento foi encerrado. Você pode consultar a orientação e o histórico abaixo.'},
+};
+function protocolStatusLabel(status,customerView=false){
+ if(status==='Aguardando cliente'&&!customerView)return status;
+ return Object.hasOwn(protocolStates,status)?protocolStates[status].label:status;
+}
+const protocolDate = new Intl.DateTimeFormat('pt-BR',{
+ dateStyle:'short', timeStyle:'short', timeZone:'America/Cuiaba',
+});
+
+function protocolDetails(request){
+ const waiting = request.status === 'Aguardando cliente';
+ const state = Object.hasOwn(protocolStates,request.status) ? protocolStates[request.status] : null;
+ const response = request.response?.trim();
+ const next = waiting && !response
+  ? 'A equipe precisa de informações. Abra o chat deste protocolo para perguntar o que falta.'
+  : state?.next || 'Consulte a última orientação da GERMAX para acompanhar o atendimento.';
+ const history = (request.history || []).map(event => {
+  const changes = [];
+  if(event.status) changes.push('Status atualizado para '+protocolStatusLabel(event.status,true));
+  if(event.response_changed) changes.push('Orientação da GERMAX atualizada');
+  return {text:changes.join(' · '), date:event.created_at};
+ });
+ history.unshift({text:'Solicitação registrada',date:request.created_at});
+ const timeline = history.map(({text,date}) => {
+  const time = date ? `<time datetime="${esc(date)}">${esc(protocolDate.format(new Date(date)))}</time>` : '';
+  return `<li>${esc(text)} ${time}</li>`;
+ }).join('');
+ return `
+  <div class="protocol-next${waiting?' protocol-waiting':''}">
+   <p><strong>${waiting?'Precisamos de você':'Próximo passo'}</strong></p>
+   <p>${esc(next)}</p>
+   ${waiting?`<button type="button" data-reply-to-protocol="${esc(request.id)}">Abrir chat do protocolo</button>`:''}
+  </div>
+  ${response?`<p class="protocol-response"><strong>Orientação da GERMAX</strong><br>${esc(response)}</p>`:''}
+  <details class="protocol-history">
+   <summary>Histórico do protocolo</summary>
+   <ol>${timeline}</ol>
+  </details>`;
 }
 function intensityForm(){return form('intensityForm','<h3>Intensidade das animações</h3><label>Movimento<select name="intensity">'+[['normal','Normal'],['light','Discreto'],['off','Desativado']].map(([v,n])=>'<option value="'+v+'" '+(siteContent.intensity===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>','Salvar intensidade');}
 function dashboardMetrics(req,reviews){
@@ -87,7 +126,10 @@ function wireExtraPanels(role){
  }else{
    if($('readNotifications'))$('readNotifications').onclick=async()=>{try{await api('notifications/read','POST',{});await refresh();message('Notificações marcadas como lidas.');}catch(e){message(e.message);}};
    document.querySelectorAll('[data-print-policy]').forEach(b=>b.onclick=printPanel);
-   bind('quoteForm',async d=>{const r=await api('requests','POST',{kind:'Cotacao',category:d.category,description:d.description+' | Prazo: '+d.urgency});history.replaceState(null,'','#protocolos');await refresh();message('Pré-cotação registrada: GER-'+String(r.id).padStart(6,'0'));});
+   bind('quoteForm', d => submitCustomerRequest(
+    {kind:'Cotacao',category:d.category,description:d.description+' | Prazo: '+d.urgency},
+    $('quoteForm'), 'Pré-cotação enviada'
+   ));
  }
 }
 const serviceDescriptions={'Automóvel':'Proteção para seu veículo e imprevistos no caminho.','Residencial':'Soluções para cuidar do lar e do patrimônio.','Empresarial':'Converse sobre proteção para sua empresa.','Rural':'Conheça opções para sua atividade no campo.','Vida':'Planejamento e proteção para quem você ama.','Saúde':'Conheça as opções de assistência e proteção.','Previdência':'Planejamento para o futuro.','Outros':'Encontre uma solução com nossa equipe.'};
