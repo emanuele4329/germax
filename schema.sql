@@ -22,9 +22,22 @@ CREATE TABLE IF NOT EXISTS germax_audit(
  id bigserial PRIMARY KEY,actor_id int REFERENCES users(id),action text NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS germax_request_events (
+ id bigserial PRIMARY KEY,
+ request_id int NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+ status text,
+ response_changed boolean NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ CHECK (status IS NOT NULL OR response_changed)
+);
+CREATE INDEX IF NOT EXISTS germax_request_events_request ON germax_request_events(request_id,id);
 CREATE OR REPLACE FUNCTION germax_request_notification() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF NEW.status IS DISTINCT FROM OLD.status OR NEW.response IS DISTINCT FROM OLD.response THEN
+ INSERT INTO germax_request_events(request_id,status,response_changed)
+ VALUES(NEW.id,
+        CASE WHEN NEW.status IS DISTINCT FROM OLD.status THEN NEW.status END,
+        NEW.response IS DISTINCT FROM OLD.response);
  INSERT INTO germax_notifications(user_id,request_id,message)
  VALUES(NEW.user_id,NEW.id,'Seu protocolo GER-'||lpad(NEW.id::text,6,'0')||' recebeu uma atualização: '||NEW.status);
  END IF;

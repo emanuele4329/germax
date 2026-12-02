@@ -198,7 +198,49 @@ function renderReviews(reviews){
  $('reviews').innerHTML=visible.map(r=>`<article class="tile review-card"><div class="review-stars" aria-label="${r.rating} de 5 estrelas">${'★'.repeat(r.rating)}<span>${'☆'.repeat(5-r.rating)}</span></div><p>${esc(r.comment)}</p><div class="review-author"><span class="avatar" aria-hidden="true">${esc(String(r.name||'Cliente').slice(0,1).toUpperCase())}</span><div><strong>${esc(r.name||'Cliente')}</strong><small>${r.created_at?esc(new Date(r.created_at).toLocaleDateString('pt-BR')):''}</small></div></div></article>`).join('')||'<p class="empty-reviews">Nenhuma avaliação publicada ainda.</p>';
 }
 function requestCards(req,admin=false){
- return req.map(r=>`<article class="tile"><strong>GER-${String(r.id).padStart(6,'0')} • ${esc(r.kind)} • ${esc(r.category)}</strong>${admin?'<p>Cliente: '+esc(r.name)+'</p>':''}<p>${esc(r.description)}</p><p>Status: ${esc(r.status)}</p>${admin?'':protocolTimeline(r.status)}<p>Resposta: ${esc(r.response)}</p>${admin?form('req'+r.id,`<label>Status<select name="status">${statuses.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></label><label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label><label>Resposta<textarea name="response">${esc(r.response)}</textarea></label>`,'Salvar'):''}</article>`).join('')||'<p class="empty-reviews">Nenhum registro encontrado.</p>';
+ return req.map(r=>{
+  const isCustomerView=!admin&&Array.isArray(r.history);
+  const status=protocolStatusLabel(r.status,isCustomerView);
+  const editor=admin?form('req'+r.id,`
+   <label>Status<select name="status">${statuses.map(x=>`<option value="${esc(x)}" ${x===r.status?'selected':''}>${esc(protocolStatusLabel(x))}</option>`).join('')}</select></label>
+   <label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label>
+   <label>Orientação para o cliente<textarea name="response">${esc(r.response)}</textarea></label>
+   <p>Ao aguardar o cliente, informe na orientação o que ele precisa enviar.</p>`,'Salvar'):'';
+  return `<article class="tile">
+   <strong>GER-${String(r.id).padStart(6,'0')} • ${r.kind==='Cotacao'?'Cotação':esc(r.kind)} • ${esc(r.category)}</strong>
+   ${admin?'<p>Cliente: '+esc(r.name)+'</p>':''}
+   <p>${esc(r.description)}</p><p>Status: ${esc(status)}</p>
+   ${isCustomerView?protocolDetails(r):'<p>Resposta: '+esc(r.response)+'</p>'}
+   ${editor}
+  </article>`;
+ }).join('')||'<p class="empty-reviews">Nenhum registro encontrado.</p>';
+}
+async function submitCustomerRequest(data,requestForm,successLabel){
+ const submit=requestForm.querySelector('[type="submit"]');
+ if(submit.disabled)return;
+ submit.disabled=true;
+ try{
+  const request=await api('requests','POST',data);
+  const text=successLabel+' · GER-'+String(request.id).padStart(6,'0');
+  requestForm.reset();
+  clientTab='protocolos';
+  history.replaceState(null,'','#protocolos');
+  try{await refresh();}
+  catch{message(text+'. A lista de protocolos não carregou agora. Atualize a página para consultar.');return;}
+  if(data.kind!=='Cotacao'){message(text);return;}
+  const confirmation=$('quoteConfirmation');
+  if(!confirmation){message(text);return;}
+  message('');
+  confirmation.querySelector('p').textContent=text;
+  const mascot=confirmation.querySelector('img');
+  const noMotion=document.documentElement.dataset.reduce==='yes'||
+    document.documentElement.dataset.intensity==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!noMotion)mascot.src=mascot.dataset.src;
+  confirmation.hidden=false;
+  confirmation.focus();
+ }finally{
+  submit.disabled=false;
+ }
 }
 async function refresh(){
  me=await api('me');syncAccess();
@@ -225,7 +267,11 @@ async function refresh(){
    clientTab=tabFromHash()||clientTab;
    body+=panel('solicitacoes',form('request','<h3>Nova solicitação</h3><label>Tipo<select name="kind"><option value="Cotacao">Cotação</option><option value="Assistencia">Assistência</option></select></label><label>Categoria<select name="category">'+options(categories)+'</select></label><label>Descrição<textarea name="description" required></textarea></label>','Enviar solicitação'));
    body+=panel('avaliar',form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Sua nota, comentário e primeiro nome serão publicados. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação'));
-   body+=panel('protocolos','<h3>Meus protocolos</h3>'+requestCards(req));
+   body+=panel('protocolos',`<h3>Meus protocolos</h3>
+    <div id="quoteConfirmation" class="quote-confirmation" tabindex="-1" hidden>
+     <p role="status"></p>
+     <img class="quote-mascot" data-src="/falcao-animado.webp?v=2&amp;uso=cotacao" width="64" height="64" alt="">
+    </div>`+requestCards(req));
  }
  const host=$(role==='admin'?'adminAccount':'account');
  const active=role==='admin'?adminTab:clientTab;
@@ -247,7 +293,16 @@ async function refresh(){
    req.forEach(r=>bind('req'+r.id,async d=>{await api('requests/'+r.id,'PATCH',d);await refresh();message('Solicitação atualizada.');}));
    host.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{try{await api('reviews/'+b.dataset.review,'PATCH',{approved:b.dataset.approved==='true'});await refresh();message('Avaliação atualizada.');}catch(e){message(e.message);}});
  }else{
-   bind('request',async d=>{const r=await api('requests','POST',d);clientTab='protocolos';history.replaceState(null,'','#protocolos');await refresh();message('Solicitação registrada: GER-'+String(r.id).padStart(6,'0'));});
+   host.querySelectorAll('[data-reply-to-protocol]').forEach(button=>button.onclick=()=>{
+    const protocol=$('chatRequest');
+    if(!protocol)return;
+    protocol.value=button.dataset.replyToProtocol;
+    selectClientTab('chat',true);
+    protocol.focus();
+   });
+   bind('request',d=>submitCustomerRequest(
+    d, $('request'), d.kind==='Cotacao'?'Cotação enviada':'Solicitação registrada'
+   ));
    bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação publicada! Ela já está disponível na página de avaliações.');});
  }
 }
