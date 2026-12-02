@@ -148,6 +148,13 @@ function syncAccess(){
  intro.hidden=!!me;
  const adminView=me?me.role==='admin':location.hash==='#administracao';
  client.hidden=adminView;admin.hidden=!adminView;
+ const falcon=intro.querySelector('.account-falcon');
+ if(falcon){
+   falcon.hidden=adminView||!!me;
+   if(!falcon.hidden&&!falcon.hasAttribute('src')){
+     falcon.src=falcon.dataset.src;
+   }
+ }
  if(tabs)tabs.querySelectorAll('a').forEach(a=>{const active=a.hash===(adminView?'#administracao':'#conta');if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const loading=$('accountLoading');if(loading)loading.hidden=true;
 }
@@ -157,7 +164,21 @@ function showAccess(){
  syncAccess();
  if(me){$('account').innerHTML=me.role==='client'?'<p>Carregando seus dados...</p>':'<p>Você está conectado como administrador.</p>';$('adminAccount').innerHTML=me.role==='admin'?'<p>Carregando painel...</p>':'<p>Você está conectado como cliente.</p>';return;}
  const base=field('email','email','E-mail')+field('password','password','Senha');
- $('account').innerHTML=`<div class="client-access"><div id="loginView">${form('clientLogin','<h3>Entrar na minha conta</h3>'+base,'Entrar')}<p class="access-switch">Não tem uma conta? <button type="button" class="text-button" id="showRegister">Cadastre-se</button></p></div><div id="registerView" hidden>${form('register','<h3>Criar minha conta</h3>'+field('name','text','Nome completo')+base,'Criar conta')}<p class="access-switch">Já tem uma conta? <button type="button" class="text-button" id="showLogin">Entrar</button></p></div></div>`;
+ const googleLink=config?.googleAuthEnabled
+   ? '<a class="google-sign-in" href="/api/auth/google"><img src="/google-g.svg" width="18" height="18" alt="">Continuar com o Google</a>'
+   : '';
+ $('account').innerHTML=`<div class="client-access">
+   <div id="loginView">
+     ${form('clientLogin','<h3>Entrar na minha conta</h3>'+base,'Entrar')}
+     ${googleLink}
+     <p class="access-switch">Não tem uma conta? <button type="button" class="text-button" id="showRegister">Cadastre-se</button></p>
+   </div>
+   <div id="registerView" hidden>
+     ${form('register','<h3>Criar minha conta</h3>'+field('name','text','Nome completo')+base,'Criar conta')}
+     ${googleLink}
+     <p class="access-switch">Já tem uma conta? <button type="button" class="text-button" id="showLogin">Entrar</button></p>
+   </div>
+ </div>`;
  $('adminAccount').innerHTML=form('adminLogin','<h3>Acesso administrativo</h3><p>Somente para pessoas autorizadas.</p>'+base,'Entrar como administrador');
  $('showRegister').onclick=()=>{$('loginView').hidden=true;$('registerView').hidden=false;message('');};
  $('showLogin').onclick=()=>{$('loginView').hidden=false;$('registerView').hidden=true;message('');};
@@ -230,12 +251,26 @@ async function refresh(){
    bind('review',async d=>{await api('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação publicada! Ela já está disponível na página de avaliações.');});
  }
 }
+function showGoogleNotice(){
+ const url=new URL(location.href);
+ const result=url.searchParams.get('google');
+ if(!result||!$('account'))return;
+ const notices=new Map([
+   ['canceled','Entrada com o Google cancelada.'],
+   ['existing','Já existe uma conta GERMAX com esse e-mail. Entre com a senha que você já usa.'],
+   ['retry','A entrada com o Google não foi concluída. Tente novamente.'],
+   ['unavailable','A entrada com o Google ainda não está disponível.'],
+ ]);
+ if(notices.has(result))message(notices.get(result));
+ url.searchParams.delete('google');
+ history.replaceState(history.state,'',url);
+}
 if($('services'))renderServiceCards();
 if(location.protocol==='file:'){
  if($('account'))showAccess();
  message('Para fazer cadastro ou login, use o endereço publicado no Render.');
 }else{
- loadConfig().catch(e=>console.warn(e.message)).then(refresh).catch(e=>{const loading=$('accountLoading');if(loading)loading.textContent=e.message;else if($('reviews'))$('reviews').textContent=e.message;message(e.message);});
+ loadConfig().catch(e=>console.warn(e.message)).then(refresh).then(showGoogleNotice).catch(e=>{const loading=$('accountLoading');if(loading)loading.textContent=e.message;else if($('reviews'))$('reviews').textContent=e.message;message(e.message);});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden)return;
    api('me').then(session=>{

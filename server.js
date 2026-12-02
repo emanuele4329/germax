@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import {installExtensions} from './extensions.js';
 import {installMore} from './more.js';
+import {installGoogleAuth} from './google-auth.js';
 import { fileURLToPath } from 'node:url'; import { existsSync } from 'node:fs'; import path from 'node:path';
 import express from 'express'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import session from 'express-session'; import connectPg from 'connect-pg-simple'; import helmet from 'helmet'; import {rateLimit} from 'express-rate-limit'; import {readFile} from 'node:fs/promises';
 const publicDir=fileURLToPath(new URL('./public/',import.meta.url)); const home=path.join(publicDir,'index.html'); if(!existsSync(home))throw Error('Arquivo public/index.html ausente');
@@ -12,6 +13,13 @@ app.set('trust proxy',1); app.use(helmet({contentSecurityPolicy:{directives:{img
 app.use('/api',(q,s,n)=>{s.set('Cache-Control','no-store');n();});app.use('/api',rateLimit({windowMs:60000,limit:100})); app.get('/',(q,s)=>s.sendFile(home));app.use(express.static(publicDir));app.get('/health',(q,s)=>s.json({ok:true}));
 const wrap=f=>(q,s,n)=>Promise.resolve(f(q,s,n)).catch(n); const auth=(q,s,n)=>q.session.user?n():s.status(401).json({error:'Entre na sua conta'}); const admin=(q,s,n)=>q.session.user?.role==='admin'?n():s.status(403).json({error:'Acesso restrito'}); const str=(v,max=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 
+const googleAuthEnabled = installGoogleAuth(app, pool, {
+  clientId: process.env.GOOGLE_CLIENT_ID,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  redirectUri: process.env.GOOGLE_REDIRECT_URI,
+  production: process.env.NODE_ENV === 'production',
+});
+
 const themeNames=["original","natal","carnaval","pascoa","ano-novo","festa-junina","halloween","primavera","dia-das-maes","dia-dos-pais","black-friday","institucional","outubro-rosa","novembro-azul","semana-cliente","aniversario-germax","setembro-amarelo","dia-da-mulher"];
 const setting=async key=>{const x=await pool.query('SELECT value FROM settings WHERE key=$1',[key]);return x.rows[0]?.value;};
 const setSetting=async(key,value)=>pool.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value',[key,value]);
@@ -22,7 +30,7 @@ app.get('/api/config',wrap(async(q,s)=>{
  let calendar=[];try{calendar=JSON.parse(await setting('calendar')||'[]');}catch{}
  const active=Array.isArray(calendar)?calendar.find(e=>e&&themeNames.includes(e.theme)&&today>=e.start&&today<=e.end):null;
  const theme=schedule&&today>=schedule.start&&today<=schedule.end&&themeNames.includes(schedule.theme)?schedule.theme:active?.theme||baseTheme;
- s.set('Cache-Control','no-store');s.json({theme,baseTheme,schedule,whatsapp:await setting('whatsapp')||process.env.WHATSAPP_NUMBER||'5566984261760'});
+ s.set('Cache-Control','no-store');s.json({theme,baseTheme,schedule,googleAuthEnabled,whatsapp:await setting('whatsapp')||process.env.WHATSAPP_NUMBER||'5566984261760'});
 }));
 app.patch('/api/theme',admin,wrap(async(q,s)=>{
  if(!themeNames.includes(q.body?.theme))return s.status(400).json({error:'Tema inválido'});
@@ -38,7 +46,7 @@ app.patch('/api/appearance',admin,wrap(async(q,s)=>{
 }));
  app.get('/api/me',(q,s)=>s.json(q.session.user||null));
 app.post('/api/register',wrap(async(q,s)=>{let {name,email,password}=q.body;if(!str(name,120)||!str(email,200)||!/^\S+@\S+\.\S+$/.test(email)||!str(password,72)||password.length<12)return s.status(400).json({error:'Dados invalidos; senha minima de 12 caracteres'});await pool.query('INSERT INTO users(name,email,password) VALUES($1,$2,$3)',[name,email.toLowerCase(),await bcrypt.hash(password,12)]);s.json({ok:true});}));
-app.post('/api/login',rateLimit({windowMs:60000,limit:10}),wrap(async(q,s)=>{let {email,password}=q.body;if(!str(email,200)||!str(password,72))return s.status(400).json({error:'Dados invalidos'});let u=(await pool.query('SELECT * FROM users WHERE email=$1',[email.toLowerCase()])).rows[0];if(!u||(q.body.role&&q.body.role!==u.role)||!await bcrypt.compare(password,u.password))return s.status(401).json({error:'Credenciais invalidas'});q.session.regenerate(e=>{if(e)return s.status(500).json({error:'Falha de sessao'});q.session.user={id:u.id,name:u.name,role:u.role};s.json(q.session.user);});}));
+app.post('/api/login',rateLimit({windowMs:60000,limit:10}),wrap(async(q,s)=>{let {email,password}=q.body;if(!str(email,200)||!str(password,72))return s.status(400).json({error:'Dados invalidos'});let u=(await pool.query('SELECT * FROM users WHERE email=$1',[email.toLowerCase()])).rows[0];if(!u?.password||(q.body.role&&q.body.role!==u.role)||!await bcrypt.compare(password,u.password))return s.status(401).json({error:'Credenciais invalidas'});q.session.regenerate(e=>{if(e)return s.status(500).json({error:'Falha de sessao'});q.session.user={id:u.id,name:u.name,role:u.role};s.json(q.session.user);});}));
 app.post('/api/admins',admin,wrap(async(q,s)=>{
  const {name,email,password}=q.body||{};
  if(!str(name,120)||!str(email,200)||!/^\S+@\S+\.\S+$/.test(email)||!str(password,72)||password.length<12||Buffer.byteLength(password)>72)return s.status(400).json({error:'Informe nome, e-mail e senha de 12 a 72 bytes'});
