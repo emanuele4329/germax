@@ -44,7 +44,8 @@ function calendarEditor(){
  return '<h3>Calendário anual de temas</h3><p>Até 24 períodos sem sobreposição. O agendamento individual existente tem prioridade.</p>'+calendarEntries.map((e,i)=>'<article class="tile"><strong>'+esc(names[e.theme])+'</strong><p>'+fmtDate(e.start)+' a '+fmtDate(e.end)+'</p><button type="button" data-remove-calendar="'+i+'">Remover período</button></article>').join('')+form('calendarForm','<label>Tema<select name="theme">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'">'+esc(n)+'</option>').join('')+'</select></label><label>Início<input type="date" name="start" required></label><label>Fim<input type="date" name="end" required></label>','Adicionar período');
 }
 function profileEditor(profile){
- return form('profileForm','<h3>Meu perfil</h3><p>E-mail: '+esc(profile.email)+'</p><label>Nome<input name="name" value="'+esc(profile.name)+'" required maxlength="120"></label>','Salvar perfil')+form('passwordForm','<h3>Alterar senha</h3><label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>Nova senha (mín. 12 caracteres)<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>','Alterar senha');
+ const passwordForm=profile.has_password===false?'':form('passwordForm','<h3>Alterar senha</h3><label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>Nova senha (mín. 12 caracteres)<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>','Alterar senha');
+ return form('profileForm','<h3>Meu perfil</h3><p>E-mail: '+esc(profile.email)+'</p><label>Nome<input name="name" value="'+esc(profile.name)+'" required maxlength="120"></label>','Salvar perfil')+passwordForm;
 }
 async function extraPanels(role,req){
  let out='';

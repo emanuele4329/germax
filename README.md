@@ -77,3 +77,12 @@ Chat por protocolo com autorização por conta e atualização a cada 10 segundo
 ## V17 — Preservação visual da V15
 
 Cabeçalho e navegação principal restaurados exatamente da V15 (com favicon). As quatro páginas institucionais novas e acessibilidade ficam no menu recolhível Mais opções do rodapé. Os botões antigos dos painéis permanecem na ordem original; funções V16 e busca ficam em Mais opções no menu lateral. Paletas, APIs, banco, dados e recursos V16 preservados.
+
+## Ativar acesso com o Google no Render
+
+1. Na [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure a marca e o público do app. Crie um cliente OAuth do tipo **Aplicativo da Web**. No modo de teste, adicione os endereços Google dos usuários de teste na aba **Público**.
+2. Em **URIs de redirecionamento autorizados**, adicione a URL pública do serviço seguida de `/api/auth/google/callback`. Exemplo: `https://germax.onrender.com/api/auth/google/callback`. Use exatamente o domínio pelo qual os clientes acessam a GERMAX.
+3. No painel **Environment** do serviço no Render, adicione `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI`. Preencha a última variável com a URL completa do passo anterior. Salve e faça o deploy. Mantenha o segredo somente nas variáveis do ambiente.
+4. Abra **Minha conta / Cadastro** e teste **Continuar com o Google** com uma conta Google autorizada. Para testar no computador, adicione também `http://localhost:3000/api/auth/google/callback` ao cliente OAuth e configure esse endereço no `.env` local.
+
+O botão aparece quando as três variáveis estão configuradas. O primeiro acesso pelo Google cria uma conta de cliente. Quem já tem cadastro com senha continua usando o acesso original. A área administrativa usa suas credenciais GERMAX.

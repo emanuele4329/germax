@@ -12,7 +12,7 @@ export function installExtensions(app,pool,{wrap,auth,admin,setting,setSetting})
  const client=(q,s,n)=>q.session.user?.role==='client'?n():s.status(403).json({error:'Acesso exclusivo de clientes'});
  const audit=async(q,action)=>pool.query('INSERT INTO germax_audit(actor_id,action) VALUES($1,$2)',[q.session.user.id,action]);
  const json=async(key,fallback)=>{try{return JSON.parse(await setting(key)||'null')??fallback;}catch{return fallback;}};
- app.get('/api/profile',auth,wrap(async(q,s)=>{const r=(await pool.query('SELECT id,name,email,role FROM users WHERE id=$1',[q.session.user.id])).rows[0];s.json(r);}));
+ app.get('/api/profile',auth,wrap(async(q,s)=>{const r=(await pool.query('SELECT id,name,email,role,password IS NOT NULL AS has_password FROM users WHERE id=$1',[q.session.user.id])).rows[0];s.json(r);}));
  app.patch('/api/profile',auth,wrap(async(q,s)=>{
    const {name}=q.body||{};if(!valid(name,120))return s.status(400).json({error:'Informe um nome válido'});
    await pool.query('UPDATE users SET name=$1 WHERE id=$2',[name.trim(),q.session.user.id]);q.session.user.name=name.trim();s.json({ok:true});
@@ -21,6 +21,7 @@ export function installExtensions(app,pool,{wrap,auth,admin,setting,setSetting})
    const {currentPassword,newPassword}=q.body||{};
    if(!valid(currentPassword,72)||!valid(newPassword,72)||newPassword.length<12||Buffer.byteLength(newPassword)>72)return s.status(400).json({error:'Use uma nova senha de 12 a 72 bytes'});
    const u=(await pool.query('SELECT password FROM users WHERE id=$1',[q.session.user.id])).rows[0];
+   if(u?.password===null)return s.status(409).json({error:'Esta conta usa o acesso pelo Google.'});
    if(!u||!await bcrypt.compare(currentPassword,u.password))return s.status(403).json({error:'Senha atual incorreta'});
    await pool.query('UPDATE users SET password=$1 WHERE id=$2',[await bcrypt.hash(newPassword,12),q.session.user.id]);s.json({ok:true});
  }));
