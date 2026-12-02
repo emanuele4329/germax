@@ -32,6 +32,8 @@
     [/\b(horario|abre que horas|fecha que horas|telefone|whatsapp|zap|falar com|contato)\b/, 'Use a aba Contato para falar com a equipe. Para confirmar o horário de atendimento, pergunte diretamente à GERMAX pelo WhatsApp.', ['Ver canais de contato', '#contato']],
   ];
   const entries = [];
+  const messageTime = new Intl.DateTimeFormat('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const greeting = /^(oi|ola|bom dia|boa tarde|boa noite)[!?. ]*$/;
   let lastTopic;
   let summaryDirty = false;
 
@@ -56,12 +58,19 @@
 
   function appendMessage(author, text, link) {
     const item = document.createElement('li');
+    const meta = document.createElement('div');
+    const time = document.createElement('time');
+    const timestamp = new Date();
     const title = document.createElement('strong');
     const body = document.createElement('p');
     item.className = author === 'Você' ? 'help-chat-user' : 'help-chat-bot';
     title.textContent = author;
     body.textContent = text;
-    item.append(title, body);
+    time.dateTime = timestamp.toISOString();
+    time.textContent = messageTime.format(timestamp);
+    meta.className = 'help-chat-message-meta';
+    meta.append(title, time);
+    item.append(meta, body);
     if (link) {
       const anchor = document.createElement('a');
       anchor.textContent = link[0];
@@ -96,6 +105,12 @@
     }
     status.textContent = '';
     const search = normalize(message);
+    if (greeting.test(search)) {
+      appendMessage('Você', message);
+      appendMessage('Assistente GERMAX', 'Olá! Me diga como posso ajudar com seu seguro, cotação ou atendimento.');
+      chat.scrollTop = chat.scrollHeight;
+      return true;
+    }
     const matchedTopics = topics.filter(([, match]) => match.test(search));
     const nextTopic = matchedTopics.length === 1 ? matchedTopics[0] : undefined;
     const followUp = /^e\b/.test(search) && /\b(cobre|coberturas?|inclui|exclusoes?)\b/.test(search) ? lastTopic : undefined;
@@ -165,6 +180,12 @@
     if (ask(input.value)) input.value = '';
     input.focus();
   });
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    get('helpChatForm').requestSubmit();
+  });
+  appendMessage('Assistente GERMAX', 'Olá! Quer ajuda com uma cotação, um seguro ou um protocolo? Pode mandar sua pergunta por aqui.');
   panel.querySelectorAll('[data-help-prompt]').forEach(button => {
     button.disabled = false;
     button.addEventListener('click', () => ask(button.dataset.helpPrompt));

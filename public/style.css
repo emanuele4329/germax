@@ -613,3 +613,28 @@ footer span{color:var(--muted)}
     margin: 12px auto;
   }
 }
+
+.help-chat-layout { margin-top: 16px; }
+.help-chat-conversation {
+  display: grid;
+  gap: 12px;
+  padding: clamp(12px, 2.2vw, 22px);
+}
+.help-chat-header { display: flex; gap: 10px; align-items: center; }
+.help-chat-header img { border-radius: 10px; flex: none; }
+.help-chat-header p { margin: 0; color: var(--muted); font-size: .875em; }
+.help-chat-conversation .help-chat-log {
+  min-height: 150px;
+  max-height: clamp(180px, 44dvh, 420px);
+  background: var(--paper);
+  margin: 0;
+  padding: 10px;
+}
+.help-chat-conversation .help-chat-bot { background: var(--surface); }
+.help-chat-message-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.help-chat-message-meta time { font-size: .7rem; color: var(--muted); white-space: nowrap; }
+#helpChatForm > label { margin: 0 0 4px; }
+.help-chat-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.help-chat-composer textarea { margin: 0; resize: vertical; min-width: 0; }
+.help-chat-composer button { width: auto; min-height: 44px; padding-inline: 14px; }
+.help-chat-conversation > :is(#helpChatHint, #helpChatStatus) { margin: 0; }
