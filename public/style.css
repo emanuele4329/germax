@@ -280,12 +280,19 @@ footer span{color:var(--muted)}
 .google-sign-in:hover { background: #f2f6ff; color: #1f1f1f; }
 .google-sign-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.account-intro { position: relative; }
+.access-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px 0 12px;
+}
+.access-card-heading h3 { margin: 12px 0 0; }
 .account-falcon {
-  position: absolute;
-  inset: 10px 20px auto auto;
-  width: clamp(58px, 10vw, 86px);
+  flex: none;
+  width: clamp(54px, 14vw, 72px);
   height: auto;
+  margin: 0 -4px 0 0;
   pointer-events: none;
   animation: falcon-flight 2.35s ease-in-out both;
 }
@@ -295,13 +302,36 @@ footer span{color:var(--muted)}
   72% { transform: translate(3px, -2px) rotate(2deg); }
   100% { transform: translate(0, 0) rotate(0); }
 }
-@media (max-width: 540px) {
-  .account-falcon { right: 12px; top: 6px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .account-falcon { display: none; }
 }
-:root[data-reduce="yes"] .account-falcon { display: none; }
+:root[data-reduce="yes"] .account-falcon,
+:root[data-intensity="off"] .account-falcon { display: none; }
+
+@media (max-width: 700px) {
+  .account-page .account-intro,
+  .account-page .account-intro:not([hidden]) + #conta {
+    padding-inline: max(16px, 5%);
+  }
+  .account-page .account-intro { padding-block: 22px 12px; }
+  .account-page .account-intro h1 { margin: 0; }
+  .account-page .account-intro p { margin-block: 4px 0; }
+  .account-page .account-tabs { gap: 10px 12px; margin-top: 12px; }
+  .account-page .account-tabs .button { padding: 9px 12px; }
+  .account-page .account-intro:not([hidden]) + #conta { padding-block: 12px 22px; }
+  .account-page .account-intro:not([hidden]) + #conta > h2 { margin: 0 0 12px; }
+  .client-access form { padding: 16px; }
+  .access-card-heading h3 { margin-top: 6px; }
+  .client-access form input { min-height: 44px; font-size: max(16px, 1em); }
+  .client-access form > button[type="submit"],
+  .client-access .google-sign-in { min-height: 44px; width: 100%; }
+  .account-page:has(.account-intro:not([hidden])) :is(.floating, .assistant-toggle) {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin: 12px auto;
+  }
+}
 
 .insurance-quiz { max-width: 680px; margin-inline: auto; }
 .quiz-heading { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }

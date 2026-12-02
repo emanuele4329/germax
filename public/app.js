@@ -148,13 +148,6 @@ function syncAccess(){
  intro.hidden=!!me;
  const adminView=me?me.role==='admin':location.hash==='#administracao';
  client.hidden=adminView;admin.hidden=!adminView;
- const falcon=intro.querySelector('.account-falcon');
- if(falcon){
-   falcon.hidden=adminView||!!me;
-   if(!falcon.hidden&&!falcon.hasAttribute('src')){
-     falcon.src=falcon.dataset.src;
-   }
- }
  if(tabs)tabs.querySelectorAll('a').forEach(a=>{const active=a.hash===(adminView?'#administracao':'#conta');if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const loading=$('accountLoading');if(loading)loading.hidden=true;
 }
@@ -169,19 +162,31 @@ function showAccess(){
    : '';
  $('account').innerHTML=`<div class="client-access">
    <div id="loginView">
-     ${form('clientLogin','<h3>Entrar na minha conta</h3>'+base,'Entrar')}
+     ${form('clientLogin',`<div class="access-card-heading">
+      <h3 tabindex="-1">Entrar na minha conta</h3>
+      <img class="account-falcon" src="/falcao-animado.webp?v=2" width="72" height="72" alt="" loading="lazy" decoding="async">
+     </div>`+base,'Entrar')}
      ${googleLink}
      <p class="access-switch">Não tem uma conta? <button type="button" class="text-button" id="showRegister">Cadastre-se</button></p>
    </div>
    <div id="registerView" hidden>
-     ${form('register','<h3>Criar minha conta</h3>'+field('name','text','Nome completo')+base,'Criar conta')}
+     ${form('register','<div class="access-card-heading"><h3 tabindex="-1">Criar minha conta</h3></div>'+field('name','text','Nome completo')+base,'Criar conta')}
      ${googleLink}
      <p class="access-switch">Já tem uma conta? <button type="button" class="text-button" id="showLogin">Entrar</button></p>
    </div>
  </div>`;
  $('adminAccount').innerHTML=form('adminLogin','<h3>Acesso administrativo</h3><p>Somente para pessoas autorizadas.</p>'+base,'Entrar como administrador');
- $('showRegister').onclick=()=>{$('loginView').hidden=true;$('registerView').hidden=false;message('');};
- $('showLogin').onclick=()=>{$('loginView').hidden=false;$('registerView').hidden=true;message('');};
+ const falcon=$('clientLogin').querySelector('.account-falcon');
+ function switchClientForm(registering){
+  const chosen=$(registering?'registerView':'loginView');
+  chosen.querySelector('.access-card-heading').append(falcon);
+  $('loginView').hidden=registering;
+  $('registerView').hidden=!registering;
+  message('');
+  chosen.querySelector('h3').focus();
+ }
+ $('showRegister').onclick=()=>switchClientForm(true);
+ $('showLogin').onclick=()=>switchClientForm(false);
  for(const [id,role] of [['clientLogin','client'],['adminLogin','admin']])bind(id,async data=>{await api('login','POST',{...data,role});await refresh();message('Login realizado.');});
  bind('register',async data=>{await api('register','POST',data);await api('login','POST',{email:data.email,password:data.password,role:'client'});await refresh();message('Cadastro realizado!');});
 }
