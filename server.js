@@ -3,6 +3,7 @@ import {installExtensions} from './extensions.js';
 import {installMore} from './more.js';
 import {installGoogleAuth} from './google-auth.js';
 import {installReviews} from './reviews.js';
+import {protectApiWrites} from './api-security.js';
 import { fileURLToPath } from 'node:url'; import { existsSync } from 'node:fs'; import path from 'node:path';
 import express from 'express'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import session from 'express-session'; import connectPg from 'connect-pg-simple'; import helmet from 'helmet'; import {rateLimit} from 'express-rate-limit'; import {readFile} from 'node:fs/promises';
 const publicDir=fileURLToPath(new URL('./public/',import.meta.url)); const home=path.join(publicDir,'index.html'); if(!existsSync(home))throw Error('Arquivo public/index.html ausente');
@@ -10,8 +11,10 @@ const app=express(), pool=new pg.Pool({connectionString:process.env.DATABASE_URL
 if(!process.env.SESSION_SECRET || !process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length<12) throw Error('Configure SESSION_SECRET, ADMIN_EMAIL e ADMIN_PASSWORD (12 caracteres ou mais)');
 await pool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));
 await pool.query('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) ON CONFLICT(email) DO NOTHING',['Administrador',process.env.ADMIN_EMAIL.toLowerCase(),await bcrypt.hash(process.env.ADMIN_PASSWORD,12),'admin']);
-app.set('trust proxy',1); app.use(helmet({contentSecurityPolicy:{directives:{imgSrc:["'self'","data:","https://images.pexels.com"]}}})); app.use(express.json({limit:'32kb'})); app.use(session({store:new (connectPg(session))({pool,createTableIfMissing:true}),secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:86400000}}));
-app.use('/api',(q,s,n)=>{s.set('Cache-Control','no-store');n();});app.use('/api',rateLimit({windowMs:60000,limit:100})); app.get('/',(q,s)=>s.sendFile(home));app.use(express.static(publicDir));app.get('/health',(q,s)=>s.json({ok:true}));
+app.set('trust proxy',1); app.use(helmet({contentSecurityPolicy:{directives:{imgSrc:["'self'","data:","https://images.pexels.com"]}}})); app.use(session({store:new (connectPg(session))({pool,createTableIfMissing:true}),secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:86400000}}));
+app.use('/api',(q,s,n)=>{s.set('Cache-Control','no-store');n();});
+app.use('/api',rateLimit({windowMs:60000,limit:100}),protectApiWrites,express.json({limit:'32kb'}));
+app.get('/',(q,s)=>s.sendFile(home));app.use(express.static(publicDir));app.get('/health',(q,s)=>s.json({ok:true}));
 const wrap=f=>(q,s,n)=>Promise.resolve(f(q,s,n)).catch(n); const auth=(q,s,n)=>q.session.user?n():s.status(401).json({error:'Entre na sua conta'}); const admin=(q,s,n)=>q.session.user?.role==='admin'?n():s.status(403).json({error:'Acesso restrito'}); const str=(v,max=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 
 const googleAuthEnabled = installGoogleAuth(app, pool, {
@@ -46,7 +49,21 @@ app.patch('/api/appearance',admin,wrap(async(q,s)=>{
  await setSetting('whatsapp',whatsapp);await setSetting('schedule',JSON.stringify(schedule));s.json({ok:true});
 }));
  app.get('/api/me',(q,s)=>s.json(q.session.user||null));
-app.post('/api/register',wrap(async(q,s)=>{let {name,email,password}=q.body;if(!str(name,120)||!str(email,200)||!/^\S+@\S+\.\S+$/.test(email)||!str(password,72)||password.length<12)return s.status(400).json({error:'Dados invalidos; senha minima de 12 caracteres'});await pool.query('INSERT INTO users(name,email,password) VALUES($1,$2,$3)',[name,email.toLowerCase(),await bcrypt.hash(password,12)]);s.json({ok:true});}));
+const registrationLimit=rateLimit({
+ windowMs:10*60_000,limit:5,
+ message:{error:'Limite de tentativas de cadastro atingido. Aguarde ou entre em uma conta existente.'},
+});
+app.post('/api/register',registrationLimit,wrap(async(q,s)=>{
+ const {name,email,password}=q.body||{};
+ if(!str(name,120)||!str(email,200)||!/^\S+@\S+\.\S+$/.test(email)||
+  !str(password,72)||password.length<12||Buffer.byteLength(password)>72){
+  return s.status(400).json({error:'Informe nome, e-mail e uma senha de pelo menos 12 caracteres e até 72 bytes.'});
+ }
+ await pool.query('INSERT INTO users(name,email,password) VALUES($1,$2,$3)',[
+  name.trim(),email.toLowerCase(),await bcrypt.hash(password,12),
+ ]);
+ s.json({ok:true});
+}));
 app.post('/api/login',rateLimit({windowMs:60000,limit:10}),wrap(async(q,s)=>{let {email,password}=q.body;if(!str(email,200)||!str(password,72))return s.status(400).json({error:'Dados invalidos'});let u=(await pool.query('SELECT * FROM users WHERE email=$1',[email.toLowerCase()])).rows[0];if(!u?.password||(q.body.role&&q.body.role!==u.role)||!await bcrypt.compare(password,u.password))return s.status(401).json({error:'Credenciais invalidas'});q.session.regenerate(e=>{if(e)return s.status(500).json({error:'Falha de sessao'});q.session.user={id:u.id,name:u.name,role:u.role};s.json(q.session.user);});}));
 app.post('/api/admins',admin,wrap(async(q,s)=>{
  const {name,email,password}=q.body||{};
@@ -57,7 +74,7 @@ app.post('/api/logout',(q,s,n)=>q.session.destroy(err=>{if(err)return n(err);s.c
 app.get('/api/requests',auth,wrap(async(req,res)=>{
  const sql=req.session.user.role==='admin'
   ? 'SELECT r.*,u.name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC'
-  : `SELECT r.*, COALESCE((
+  : `SELECT r.id, r.kind, r.category, r.description, r.status, r.created_at, r.response, COALESCE((
        SELECT json_agg(json_build_object(
          'status', event.status,
          'response_changed', event.response_changed,
@@ -79,6 +96,7 @@ app.use('/api',(req,res)=>res.status(404).json({error:'Recurso não encontrado.'
 app.use((e,q,s,n)=>{
  if(e.type==='entity.parse.failed')return s.status(400).json({error:'JSON inválido.'});
  if(e.type==='entity.too.large')return s.status(413).json({error:'Dados acima do tamanho permitido.'});
- console.error(e.message);
+ const code=/^[A-Z]{1,8}_[A-Z0-9_]{1,40}$|^[0-9A-Z]{5}$/.test(e.code||'')?e.code:'INTERNAL';
+ console.error('Falha ao processar solicitação', {method:q.method, code});
  s.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Email ja cadastrado':'Falha no servidor'});
 });app.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('GERMAX online'));
