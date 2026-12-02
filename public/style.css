@@ -527,3 +527,32 @@ footer span{color:var(--muted)}
 .technical-lead-card h4 { margin: 0; font-size: 1.125em; }
 .technical-lead-card p { margin: 4px 0 8px; color: var(--muted); }
 .technical-lead-card a { text-decoration: underline; text-underline-offset: 3px; }
+
+.header-actions > :is(button, .account-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .header-actions {
+    flex: 0 0 100%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+  }
+  .header-actions > :is(button, .account-link) {
+    padding: 4px 3px;
+    font-size: .8125rem;
+    white-space: normal;
+  }
+}
