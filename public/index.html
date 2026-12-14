@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-germax.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link href="style.css?v=30" rel="stylesheet"/>
+  <link href="style.css?v=31" rel="stylesheet"/>
   <script defer="" src="appearance.js?v=17">
   </script>
   <script defer src="enhancements.js?v=19"></script>
@@ -18,7 +18,7 @@
   <script defer="" src="app.js?v=24"></script>
   <script defer src="carousel.js?v=17"></script>
   <script defer src="menu.js?v=19"></script>
-  <script defer src="seguro-quiz.js?v=1"></script>
+  <script defer src="seguro-quiz.js?v=2"></script>
   <script defer src="duvidas.js?v=2"></script>
   <link rel="manifest" href="/manifest.webmanifest?v=2">
   <meta name="theme-color" content="#151515">
@@ -207,37 +207,44 @@
       <img src="favicon-germax.svg" width="52" height="52" alt="">
       <div>
        <h2>Qual seguro combina comigo?</h2>
-       <p>Responda a duas perguntas para explorar opções. Você não precisa informar dados pessoais.</p>
+       <p>Descubra opções de proteção de acordo com sua rotina, seus objetivos e suas prioridades. Leva cerca de 2 minutos, sem pedir dados pessoais.</p>
       </div>
      </div>
      <div id="quizQuestions">
       <form id="insuranceQuiz">
-       <div id="quizFirstQuestion">
-        <label for="quizPriority">O que você quer proteger agora?</label>
-        <select id="quizPriority" required>
-         <option value="">Selecione uma opção</option>
-         <option value="patrimonio">Meu carro ou meu lar</option>
-         <option value="familia">Minha família ou minha saúde</option>
-         <option value="trabalho">Meu negócio ou atividade no campo</option>
-         <option value="futuro">Meu futuro financeiro</option>
-        </select>
+       <div class="quiz-progress">
+        <span id="quizStep" role="status">Preparando o quiz...</span>
+        <span id="quizStage"></span>
        </div>
-       <div id="quizSecondQuestion" hidden>
-        <label for="quizDetail" id="quizDetailLabel"></label>
-        <select id="quizDetail" required disabled></select>
+       <progress id="quizProgress" value="0" max="6" aria-label="Progresso do quiz"></progress>
+       <fieldset id="quizFieldset">
+        <legend id="quizPrompt" tabindex="-1"></legend>
+        <p id="quizHint"></p>
+        <div id="quizOptions" class="quiz-options"></div>
+       </fieldset>
+       <p id="quizError" class="quiz-error" role="alert" hidden></p>
+       <div class="quiz-actions">
+        <button type="button" class="text-button" id="quizChangePriority" hidden>Voltar</button>
+        <button type="submit" disabled>Continuar</button>
        </div>
-       <button type="submit">Continuar</button>
-       <button type="button" class="text-button" id="quizChangePriority" hidden>Voltar</button>
+       <noscript><p>Ative o JavaScript para responder ao quiz.</p></noscript>
       </form>
      </div>
      <div id="quizResults" hidden>
-      <h3 id="quizResultHeading" tabindex="-1">Categorias para conhecer</h3>
-      <div id="quizResultList" class="grid"></div>
-      <p>As sugestões são um ponto de partida para conversar com a GERMAX.</p>
+      <h3 id="quizResultHeading" tabindex="-1">Seu perfil de proteção</h3>
+      <div id="quizResultList"></div>
+      <details class="quiz-summary">
+       <summary>Revisar minhas respostas</summary>
+       <dl id="quizAnswerSummary"></dl>
+      </details>
+      <p class="quiz-disclaimer">Este resultado é educativo, não é uma proposta de seguro nem garante cobertura ou contratação. Confirme a disponibilidade, as coberturas, os limites, as exclusões e os valores com a corretora.</p>
       <div class="quiz-actions">
-       <a class="button" href="conta.html#simulador">Solicitar cotação</a>
+       <a class="button" id="quizWhatsApp" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp</a>
+       <a class="button quiz-secondary" href="conta.html#simulador">Solicitar cotação</a>
+       <button type="button" class="text-button" id="quizEdit">Revisar e alterar</button>
        <button type="button" class="text-button" id="quizRestart">Refazer quiz</button>
       </div>
+      <p class="quiz-disclaimer">Ao abrir o WhatsApp, você poderá revisar e decidir se deseja enviar o resumo. O quiz não salva suas respostas no servidor.</p>
      </div>
     </div>
    </section>
