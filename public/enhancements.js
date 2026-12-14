@@ -72,8 +72,21 @@ function dashboardMetrics(req,reviews){
  const max=Math.max(1,...buckets.map(b=>b.count));
  return '<div class="grid"><article class="tile"><p>Avaliação média publicada</p><h2>'+avg+' / 5</h2></article><article class="tile"><p>Solicitações concluídas</p><h2>'+req.filter(r=>r.status==='Concluido').length+'</h2></article></div><article class="tile"><h3>Solicitações nos últimos seis meses</h3><div class="metric-chart">'+buckets.map(b=>'<div><span>'+b.count+'</span><progress max="'+max+'" value="'+b.count+'"></progress><small>'+esc(b.label)+'</small></div>').join('')+'</div></article>';
 }
-function policyCards(rows,admin=false){
- return rows.map(p=>'<article class="tile"><h3>'+esc(p.category)+' — '+esc(p.insurer)+'</h3><p>Apólice: '+esc(p.policy_number)+'</p>'+(admin?'<p>Cliente: '+esc(p.client_name)+'</p>':'')+'<p>Vigência: '+fmtDate(p.starts_on)+' a '+fmtDate(p.ends_on)+'</p><p>Status: '+esc(p.status)+'</p><p>'+esc(p.notes)+'</p>'+(admin?form('policyStatus'+p.id,'<label>Status<select name="status">'+['Ativa','Pendente','Encerrada','Cancelada'].map(x=>'<option '+(p.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>','Atualizar'):'<button type="button" data-print-policy="'+p.id+'">Imprimir resumo</button>')+'</article>').join('')||'<p>Nenhuma apólice cadastrada. Entre em contato com a GERMAX.</p>';
+function renewalLabel(row){
+ const days=Number(row.days_left);
+ return days<0?'Vencida há '+Math.abs(days)+' dias':days===0?'Vence hoje':'Vence em '+days+' dias';
+}
+function policyCards(rows,admin=false,renewals=[]){
+ const upcoming=new Map(renewals.map(r=>[String(r.id),r]));
+ const sorted=admin?rows:[...rows].sort((a,b)=>{
+  const aDays=upcoming.has(String(a.id))?Number(upcoming.get(String(a.id)).days_left):Infinity;
+  const bDays=upcoming.has(String(b.id))?Number(upcoming.get(String(b.id)).days_left):Infinity;
+  return aDays===bDays?0:aDays-bDays;
+ });
+ return sorted.map(p=>{
+  const renewal=upcoming.get(String(p.id));
+  return '<article class="tile"'+(!admin?' data-policy-renewal="'+Boolean(renewal)+'"':'')+'><h3>'+esc(p.category)+' — '+esc(p.insurer)+'</h3><p>Apólice: '+esc(p.policy_number)+'</p>'+(admin?'<p>Cliente: '+esc(p.client_name)+'</p>':'')+'<p>Vigência: '+fmtDate(p.starts_on)+' a '+fmtDate(p.ends_on)+'</p><p>Status: '+esc(p.status)+'</p>'+(renewal?'<p class="renewal-status">'+esc(renewalLabel(renewal))+'</p>':'')+'<p>'+esc(p.notes)+'</p>'+(admin?form('policyStatus'+p.id,'<label>Status<select name="status">'+['Ativa','Pendente','Encerrada','Cancelada'].map(x=>'<option '+(p.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>','Atualizar'):'<button type="button" data-print-policy="'+esc(p.id)+'">Imprimir resumo</button>')+'</article>';
+ }).join('')||(admin?'<p>Nenhuma apólice cadastrada. Entre em contato com a GERMAX.</p>':'');
 }
 function bannerEditor(){
  const banners=siteContent.banners.length===3?siteContent.banners:defaultBanners;
@@ -86,24 +99,24 @@ function profileEditor(profile){
  const passwordForm=profile.has_password===false?'':form('passwordForm','<h3>Alterar senha</h3><label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>Nova senha (mín. 12 caracteres)<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>','Alterar senha');
  return form('profileForm','<h3>Meu perfil</h3><p>E-mail: '+esc(profile.email)+'</p><label>Nome<input name="name" value="'+esc(profile.name)+'" required maxlength="120"></label>','Salvar perfil')+passwordForm;
 }
-async function extraPanels(role,req){
+async function extraPanels(role,req,clients=[]){
  let out='';
  const profile=await api('profile');
  out+=panel('perfil',profileEditor(profile));
  if(role==='admin'){
-   const [policies,clients,audit,calendar]=await Promise.all([api('policies'),api('clients'),api('audit'),api('calendar')]);
+   const [policies,audit,calendar,pages]=await Promise.all([api('policies'),api('audit'),api('calendar'),api('pages')]);
    calendarEntries=calendar;
-   out+=panel('banners',bannerEditor());
-   out+=panel('calendario',calendarEditor());
+   out+=panel('temas',themeEditor()+'<details class="tile dashboard-settings-group" id="singleThemeSchedule"><summary>Agendamento individual de tema</summary>'+scheduleForm()+'</details><details class="tile dashboard-settings-group" id="yearThemeSchedule"><summary>Calendário anual</summary>'+calendarEditor()+'</details>');
+   out+=panel('conteudo','<h3>Conteúdo do site</h3><details class="tile dashboard-settings-group" id="carouselEditor" open><summary>Carrossel de imagens</summary>'+bannerEditor()+'</details><details class="tile dashboard-settings-group" id="institutionalEditor"><summary>Páginas institucionais</summary>'+pageEditor(pages)+'</details>');
    out+=panel('apolices',form('policyForm','<h3>Cadastrar apólice</h3><label>Cliente<select name="userId" required><option value="">Selecione</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' — '+esc(c.email)+'</option>').join('')+'</select></label><label>Categoria<select name="category">'+options(categories)+'</select></label>'+field('insurer','text','Seguradora')+field('policyNumber','text','Número da apólice')+'<label>Início<input type="date" name="startsOn" required></label><label>Vencimento<input type="date" name="endsOn" required></label><label>Status<select name="status">'+options(['Ativa','Pendente','Encerrada','Cancelada'])+'</select></label><label>Observações<textarea name="notes"></textarea></label>','Salvar apólice')+policyCards(policies,true));
    out+=panel('relatorios','<h3>Relatórios de solicitações</h3><p>CSV compatível com Excel, sem dados de contato. Para PDF, use a impressão do resumo.</p><a class="button" href="/api/report.csv" download>Exportar CSV</a> <button type="button" id="printReport">Imprimir / salvar PDF</button><div class="tile"><label>Filtrar por status<select id="reportFilter"><option value="">Todos</option>'+options(statuses)+'</select></label><div id="reportRows">'+requestCards(req,false)+'</div></div>');
    out+=panel('auditoria','<h3>Histórico das novas funções administrativas</h3>'+audit.map(a=>'<article class="tile"><strong>'+esc(a.action)+'</strong><p>'+esc(a.name||'Administrador')+' — '+fmtDate(a.created_at)+'</p></article>').join(''));
  }else{
-   const [policies,notes,reviews]=await Promise.all([api('policies'),api('notifications'),api('my-reviews')]);
-   out+=panel('apolices','<h3>Meus seguros e apólices</h3><p>Registros cadastrados pela equipe. O resumo não substitui a apólice oficial emitida pela seguradora.</p>'+policyCards(policies));
+   const [policies,notes,reviews,renewals]=await Promise.all([api('policies'),api('notifications'),api('my-reviews'),api('renewals')]);
+   out+=panel('apolices','<h3>Meus seguros e vencimentos</h3><p>Registros cadastrados pela equipe. O resumo não substitui a apólice oficial emitida pela seguradora.</p><label class="check"><input type="checkbox" id="policyRenewalFilter"> Mostrar somente apólices ativas vencidas ou a vencer em até 30 dias ('+renewals.length+')</label><div id="clientPolicyRows">'+policyCards(policies,false,renewals)+'</div><p id="clientPolicyEmpty" hidden></p>');
    out+=panel('notificacoes','<h3>Notificações ('+notes.filter(n=>!n.read_at).length+' novas)</h3><button type="button" id="readNotifications">Marcar todas como lidas</button>'+notes.map(n=>'<article class="tile"><strong>'+(!n.read_at?'Nova atualização':'Lida')+'</strong><p>'+esc(n.message)+'</p><small>'+fmtDate(n.created_at)+'</small></article>').join(''));
-   out+=panel('minhasavaliacoes','<h3>Minhas avaliações</h3>'+(reviews.map(r=>'<article class="tile"><strong>'+r.rating+'/5 — '+(r.approved?'Publicada':'Oculta')+'</strong><p>'+esc(r.comment)+'</p><small>'+fmtDate(r.created_at)+'</small></article>').join('')||'<p>Nenhuma avaliação enviada.</p>'));
-   out+=panel('simulador',form('quoteForm','<h3>Pré-cotação personalizada</h3><p>Envie informações iniciais à equipe. Não é cálculo de prêmio nem proposta de seguro.</p><label>Seguro<select name="category">'+options(categories)+'</select></label><label>Objetivo e informações do bem<textarea name="description" maxlength="1500" required></textarea></label><label>Prazo desejado<select name="urgency">'+options(['Sem urgência','Nesta semana','O quanto antes'])+'</select></label>','Solicitar análise'));
+   out+=panel('avaliar',form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Após aprovação, sua nota, comentário e primeiro nome serão publicados. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação')+'<h3>Histórico de avaliações</h3>'+(reviews.map(r=>'<article class="tile"><strong>'+r.rating+'/5 — '+(r.approved?'Publicada':'Aguardando aprovação ou oculta')+'</strong><p>'+esc(r.comment)+'</p><small>'+fmtDate(r.created_at)+'</small></article>').join('')||'<p>Nenhuma avaliação enviada.</p>'));
+
  }
  return out;
 }
@@ -126,14 +139,11 @@ function wireExtraPanels(role){
  }else{
    if($('readNotifications'))$('readNotifications').onclick=async()=>{try{await api('notifications/read','POST',{});await refresh();message('Notificações marcadas como lidas.');}catch(e){message(e.message);}};
    document.querySelectorAll('[data-print-policy]').forEach(b=>b.onclick=printPanel);
-   bind('quoteForm', d => submitCustomerRequest(
-    {kind:'Cotacao',category:d.category,description:d.description+' | Prazo: '+d.urgency},
-    $('quoteForm'), 'Pré-cotação enviada'
-   ));
+
  }
 }
 const serviceDescriptions={'Automóvel':'Proteção para seu veículo e imprevistos no caminho.','Residencial':'Soluções para cuidar do lar e do patrimônio.','Empresarial':'Converse sobre proteção para sua empresa.','Rural':'Conheça opções para sua atividade no campo.','Vida':'Planejamento e proteção para quem você ama.','Saúde':'Conheça as opções de assistência e proteção.','Previdência':'Planejamento para o futuro.','Outros':'Encontre uma solução com nossa equipe.'};
 function renderServiceCards(){
  const icon='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5z"/><path d="m8 12 3 3 5-6"/></svg>';
- $('services').innerHTML=categories.map(c=>'<article class="tile service-card"><div class="service-symbol">'+icon+'</div><h3>'+esc(c)+'</h3><p>'+esc(serviceDescriptions[c])+'</p><a class="button" href="conta.html#simulador" target="_blank" rel="noopener">Solicitar cotação</a></article>').join('');
+ $('services').innerHTML=categories.map(c=>'<article class="tile service-card"><div class="service-symbol">'+icon+'</div><h3>'+esc(c)+'</h3><p>'+esc(serviceDescriptions[c])+'</p><a class="button" href="conta.html?seguro='+encodeURIComponent(c)+'#solicitacoes" target="_blank" rel="noopener">Solicitar cotação</a></article>').join('');
 }

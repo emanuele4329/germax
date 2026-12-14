@@ -1,6 +1,6 @@
 
 function renewalCards(rows,role){
- return '<h3>Vencimentos e renovações</h3><p>Apólices ativas vencidas ou com vencimento nos próximos 30 dias. Atualizado ao consultar esta área.</p>'+(rows.map(r=>'<article class="tile"><strong>'+esc(r.category)+' — '+esc(r.insurer)+'</strong><p>Apólice '+esc(r.policy_number)+'</p>'+(role==='admin'?'<p>Cliente: '+esc(r.name)+'</p>':'')+'<p>Vencimento: '+fmtDate(r.ends_on)+'</p><p class="renewal-status">'+(r.days_left<0?'Vencida há '+Math.abs(r.days_left)+' dias':r.days_left===0?'Vence hoje':'Vence em '+r.days_left+' dias')+'</p></article>').join('')||'<p>Sem vencimentos próximos registrados.</p>');
+ return '<h3>Vencimentos e renovações</h3><p>Apólices ativas vencidas ou com vencimento nos próximos 30 dias. Atualizado ao consultar esta área.</p>'+(rows.map(r=>'<article class="tile"><strong>'+esc(r.category)+' — '+esc(r.insurer)+'</strong><p>Apólice '+esc(r.policy_number)+'</p>'+(role==='admin'?'<p>Cliente: '+esc(r.name)+'</p>':'')+'<p>Vencimento: '+fmtDate(r.ends_on)+'</p><p class="renewal-status">'+esc(renewalLabel(r))+'</p></article>').join('')||'<p>Sem vencimentos próximos registrados.</p>');
 }
 function chatPanel(req){
  return '<h3>Chat de atendimento</h3><p>Converse com a equipe dentro de um protocolo. Mensagens são privadas entre a conta titular e administradores autorizados.</p><label>Protocolo<select id="chatRequest"><option value="">Selecione</option>'+req.map(r=>'<option value="'+r.id+'">GER-'+String(r.id).padStart(6,'0')+' — '+esc(r.category)+(r.name?' — '+esc(r.name):'')+'</option>').join('')+'</select></label><div id="chatMessages" class="chat-messages" aria-live="polite"><p>Selecione um protocolo para iniciar.</p></div><button type="button" id="refreshChat">Atualizar conversa</button>'+form('chatForm','<label>Mensagem<textarea name="body" maxlength="2000" required></textarea></label>','Enviar mensagem');
@@ -31,10 +31,11 @@ function cardPanel(){
  return '<h3>Carteirinha digital</h3><div class="digital-card"><img src="logo-oficial-escuro.svg" alt="GERMAX"><p>IDENTIFICAÇÃO DE CLIENTE</p><h2>'+esc(me.name)+'</h2><strong>GER-'+String(me.id).padStart(6,'0')+'</strong><p>Cartão de relacionamento — não comprova cobertura de seguro.</p></div><button type="button" id="printCard">Imprimir / salvar PDF</button>';
 }
 async function morePanels(role,req){
- const [renewals,appointments]=await Promise.all([api('renewals'),api('appointments')]);
- let out=panel('chat',chatPanel(req))+panel('renovacoes',renewalCards(renewals,role))+panel('agenda',appointmentsPanel(appointments,role));
- if(role==='admin'){const [sales,pages]=await Promise.all([api('sales'),api('pages')]);out+=panel('comercial',salesPanel(sales,req))+panel('paginas',pageEditor(pages));}
- else out+=panel('carteira',cardPanel());
+ const [appointments,renewals,sales]=await Promise.all([api('appointments'),...(role==='admin'?[api('renewals'),api('sales')]:[])]);
+ let out=panel('chat',chatPanel(req))+panel('agenda',appointmentsPanel(appointments,role));
+ if(role==='admin'){
+  out+=panel('renovacoes',renewalCards(renewals,role))+panel('comercial',salesPanel(sales,req));
+ }else out+=panel('carteira',cardPanel());
  return out;
 }
 function wireMorePanels(role){

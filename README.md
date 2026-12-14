@@ -86,3 +86,9 @@ Cabeçalho e navegação principal restaurados exatamente da V15 (com favicon). 
 4. Abra **Minha conta / Cadastro** e teste **Continuar com o Google** com uma conta Google autorizada. Para testar no computador, adicione também `http://localhost:3000/api/auth/google/callback` ao cliente OAuth e configure esse endereço no `.env` local.
 
 O botão aparece quando as três variáveis estão configuradas. O primeiro acesso pelo Google cria uma conta de cliente. Quem já tem cadastro com senha continua usando o acesso original. A área administrativa usa suas credenciais GERMAX.
+
+## Organização das funcionalidades
+
+A área do cliente reúne cotação e assistência em Nova solicitação (cotação inclui prazo desejado), avaliação e histórico em Minhas avaliações, e apólices e alertas de vencimento em Meus seguros e vencimentos. A área administrativa reúne cotações e assistências em Solicitações, com filtro por tipo; temas, agendamento individual e calendário anual em Temas e calendário; e carrossel e páginas institucionais em Conteúdo do site. Os atalhos anteriores continuam reconhecidos, inclusive os filtros de tipo de solicitação e vencimentos. O chat público automático substitui o antigo painel de atalhos; o chat privado por protocolo e a cotação pelo WhatsApp continuam disponíveis.
+
+Essas mudanças não removem registros nem alteram o esquema do banco de dados ou os endpoints. A prioridade do agendamento individual sobre o calendário anual é a mesma. A lógica de navegação, os formulários e os filtros foram verificados com dados de teste; é necessário validar o visual e as integrações na instância do Render.

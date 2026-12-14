@@ -680,3 +680,7 @@ footer span{color:var(--muted)}
 .help-chat-composer button { width: auto; min-height: 44px; padding-inline: 14px; }
 .help-chat-conversation > :is(#helpChatHint, #helpChatStatus) { margin: 0; }
 
+
+.dashboard-settings-group > summary{cursor:pointer;font-weight:700}
+.dashboard-settings-group[open] > summary{margin-bottom:14px}
+#clientPolicyRows{margin-top:14px}

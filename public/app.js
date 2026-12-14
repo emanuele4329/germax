@@ -71,12 +71,20 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const field=(n,t='text',label=n)=>`<label>${esc(label)}<input type="${t}" name="${n}" ${t==='password'?'minlength="12"':''} required></label>`;
 const form=(id,inside,button)=>`<form id="${id}">${inside}<button type="submit">${button}</button></form>`;
 const options=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
-function message(t){for(const id of ['notice','adminNotice','sessionNotice'])if($(id))$(id).textContent=t;}
-const clientTabs={solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação',carteira:'Carteirinha digital',chat:'Chat de atendimento',renovacoes:'Vencimentos',agenda:'Agendamento presencial'};
-const adminTabs={painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil',chat:'Chat de atendimento',renovacoes:'Renovações',agenda:'Agenda presencial',comercial:'Gestão comercial',paginas:'Páginas institucionais'};
+function message(t){
+ const target=$('account')&&me?(me.role==='admin'?'adminNotice':'notice'):'sessionNotice';
+ for(const id of ['notice','adminNotice','sessionNotice'])if($(id))$(id).textContent=id===target?t:'';
+}
+const clientTabs={solicitacoes:'Solicitar cotação ou assistência',protocolos:'Meus protocolos',avaliar:'Minhas avaliações',apolices:'Meus seguros e vencimentos',notificacoes:'Notificações',perfil:'Meu perfil',chat:'Chat de atendimento',agenda:'Agendamento presencial',carteira:'Carteirinha digital'};
+const adminTabs={painel:'Visão geral',clientes:'Clientes',solicitacoes:'Solicitações',moderacao:'Avaliações',temas:'Temas e calendário',contato:'Contato',administradores:'Administradores',conteudo:'Conteúdo do site',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil',chat:'Chat de atendimento',renovacoes:'Renovações',agenda:'Agenda presencial',comercial:'Gestão comercial'};
+const tabAliases={
+ client:{simulador:'solicitacoes',minhasavaliacoes:'avaliar',renovacoes:'apolices'},
+ admin:{cotacoes:'solicitacoes',assistencias:'solicitacoes',agendamento:'temas',calendario:'temas',banners:'conteudo',paginas:'conteudo'}
+};
+function canonicalTab(role,tab){return Object.hasOwn(tabAliases[role],tab)?tabAliases[role][tab]:tab;}
 let adminTab='painel';
-const originalClientKeys=Object.keys({solicitacoes:'Nova solicitação',avaliar:'Avaliar atendimento',protocolos:'Meus protocolos',perfil:'Meu perfil',apolices:'Meus seguros e apólices',notificacoes:'Notificações',minhasavaliacoes:'Minhas avaliações',simulador:'Pré-cotação'});
-const originalAdminKeys=Object.keys({painel:'Visão geral',clientes:'Clientes',cotacoes:'Cotações',assistencias:'Assistências',moderacao:'Avaliações',temas:'Temas e prévia',agendamento:'Agendamento',contato:'Contato',administradores:'Administradores',banners:'Banners e conteúdo',calendario:'Calendário anual',apolices:'Apólices dos clientes',relatorios:'Relatórios',auditoria:'Histórico de alterações',perfil:'Meu perfil'});
+const originalClientKeys=['solicitacoes','protocolos','avaliar','apolices','notificacoes','perfil'];
+const originalAdminKeys=['painel','clientes','solicitacoes','moderacao','temas','contato','administradores','conteudo','apolices','relatorios','auditoria','perfil'];
 function tabMenu(items,role,active){
  const original=role==='admin'?originalAdminKeys:originalClientKeys;
  const button=([key,label])=>`<button type="button" data-dashboard-role="${role}" data-dashboard-tab="${key}" aria-current="${key===active?'page':'false'}">${label}</button>`;
@@ -87,6 +95,8 @@ function tabMenu(items,role,active){
 function panel(key,content){return `<section class="dashboard-panel" data-dashboard-panel="${key}" hidden>${content}</section>`;}
 function selectDashboard(role,tab,updateUrl=false){
  const items=role==='admin'?adminTabs:clientTabs;
+ const raw=updateUrl?tab:location.hash.slice(1);
+ tab=canonicalTab(role,tab);
  if(!Object.hasOwn(items,tab))tab=role==='admin'?'painel':'solicitacoes';
  if(role==='admin')adminTab=tab;else clientTab=tab;
  if(updateUrl&&location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);
@@ -94,11 +104,62 @@ function selectDashboard(role,tab,updateUrl=false){
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.dashboardTab===tab?'page':'false'));
  host.querySelectorAll('[data-dashboard-panel]').forEach(p=>{p.hidden=p.dataset.dashboardPanel!==tab;});
  const selected=host.querySelector('[data-dashboard-tab][aria-current="page"]');const extra=selected?.closest('.dashboard-more');if(extra)extra.open=true;
+ if(role==='admin'&&tab==='solicitacoes'&&$('requestKindFilter')){
+  $('requestKindFilter').value=raw==='cotacoes'?'Cotacao':raw==='assistencias'?'Assistencia':'';
+  filterAdminRequests();
+ }
+ if(role==='client'&&tab==='apolices'&&$('policyRenewalFilter')){
+  $('policyRenewalFilter').checked=raw==='renovacoes';
+  filterClientPolicies();
+ }
+ if(role==='admin'&&tab==='temas'){
+  if(raw==='agendamento'&&$('singleThemeSchedule'))$('singleThemeSchedule').open=true;
+  if(raw==='calendario'&&$('yearThemeSchedule'))$('yearThemeSchedule').open=true;
+ }
+ if(role==='admin'&&tab==='conteudo'){
+  if(raw==='paginas'&&$('institutionalEditor'))$('institutionalEditor').open=true;
+  if(raw==='banners'&&$('carouselEditor'))$('carouselEditor').open=true;
+ }
  if(tab==='chat')refreshChat().catch(e=>message(e.message));
 }
 function selectClientTab(tab,updateUrl=false){selectDashboard('client',tab,updateUrl);}
-function tabFromHash(){const h=location.hash.slice(1);return Object.hasOwn(clientTabs,h)?h:null;}
-function adminFromHash(){const h=location.hash.slice(1);return Object.hasOwn(adminTabs,h)?h:null;}
+function tabFromHash(){const h=canonicalTab('client',location.hash.slice(1));return Object.hasOwn(clientTabs,h)?h:null;}
+function adminFromHash(){const h=canonicalTab('admin',location.hash.slice(1));return Object.hasOwn(adminTabs,h)?h:null;}
+function filterAdminRequests(){
+ const kind=$('requestKindFilter')?.value||'';
+ const rows=Array.from(document.querySelectorAll('#adminRequestRows [data-request-kind]'));
+ rows.forEach(row=>{row.hidden=Boolean(kind&&row.dataset.requestKind!==kind);});
+ if($('adminRequestsEmpty'))$('adminRequestsEmpty').hidden=rows.some(row=>!row.hidden);
+}
+function filterClientPolicies(){
+ const onlyRenewals=$('policyRenewalFilter')?.checked;
+ const rows=Array.from(document.querySelectorAll('#clientPolicyRows [data-policy-renewal]'));
+ rows.forEach(row=>{row.hidden=Boolean(onlyRenewals&&row.dataset.policyRenewal!=='true');});
+ if($('clientPolicyEmpty'))$('clientPolicyEmpty').hidden=rows.some(row=>!row.hidden);
+ if($('clientPolicyEmpty'))$('clientPolicyEmpty').textContent=onlyRenewals?'Sem vencimentos próximos registrados.':'Nenhuma apólice cadastrada. Entre em contato com a GERMAX.';
+}
+function requestEditor(){
+ return form('request','<h3>Nova solicitação</h3><label>Tipo<select name="kind" id="requestKind"><option value="Cotacao">Cotação</option><option value="Assistencia">Assistência</option></select></label><label>Categoria<select name="category" id="requestCategory">'+options(categories)+'</select></label><label id="requestDescriptionLabel">Descreva o que você precisa<textarea name="description" maxlength="1950" required></textarea></label><div id="quoteDetails"><label>Prazo desejado<select name="urgency" id="requestUrgency">'+options(['Sem urgência','Nesta semana','O quanto antes'])+'</select></label><p>O envio inicia uma análise pela equipe. Não é uma proposta de seguro nem cálculo de valor.</p></div>','Enviar solicitação');
+}
+function updateRequestKind(){
+ const editor=$('request');if(!editor)return;
+ const quote=$('requestKind').value==='Cotacao';
+ $('quoteDetails').hidden=!quote;
+ $('requestUrgency').disabled=!quote;
+ editor.elements.description.maxLength=quote?1950:2000;
+}
+function applyServiceSelection(){
+ if(!$('requestCategory'))return;
+ const url=new URL(location.href);
+ const category=url.searchParams.get('seguro');
+ if(!categories.includes(category))return;
+ $('requestCategory').value=category;
+ $('requestKind').value='Cotacao';
+ updateRequestKind();
+ url.searchParams.delete('seguro');
+ history.replaceState(history.state,'',url);
+}
+
 async function signOut(){
  const button=$('headerLogout');if(button)button.disabled=true;
  try{
@@ -195,9 +256,12 @@ function showAccess(){
  for(const [id,role] of [['clientLogin','client'],['adminLogin','admin']])bind(id,async data=>{await api('login','POST',{...data,role});await refresh();message('Login realizado.');});
  bind('register',async data=>{await api('register','POST',data);await api('login','POST',{email:data.email,password:data.password,role:'client'});await refresh();message('Cadastro realizado!');});
 }
+function themeEditor(){
+ return form('themeForm',`<h3>Personalização do site</h3><label>Tema visual<select name="theme" id="themeSelect">${Object.entries(names).map(([k,n])=>`<option value="${k}" ${k===config.baseTheme?'selected':''}>${n}</option>`).join('')}</select></label><p>Selecione para visualizar. Salve para publicar.</p>`,'Salvar tema')+'<button type="button" id="cancelPreview">Cancelar prévia</button>'+intensityForm();
+}
 function scheduleForm(){
  const s=config.schedule;
- return form('scheduleForm','<h3>Agendar tema comemorativo</h3><p>O tema escolhido fica ativo no período programado.</p><label class="check"><input type="checkbox" name="enabled" '+(s?'checked':'')+'> Ativar agendamento</label><label>Tema<select name="scheduledTheme">'+Object.entries(names).map(([key,n])=>`<option value="${key}" ${s?.theme===key?'selected':''}>${n}</option>`).join('')+'</select></label><label>Início<input type="date" name="start" value="'+esc(s?.start)+'"></label><label>Fim<input type="date" name="end" value="'+esc(s?.end)+'"></label><p>Fuso horário de Mato Grosso. Após o período, o tema manual volta a ser exibido.</p>','Salvar agendamento');
+ return form('scheduleForm','<h3>Agendar tema comemorativo</h3><p>O tema escolhido fica ativo no período programado.</p><label class="check"><input type="checkbox" name="enabled" '+(s?'checked':'')+'> Ativar agendamento</label><label>Tema<select name="scheduledTheme">'+Object.entries(names).map(([key,n])=>`<option value="${key}" ${s?.theme===key?'selected':''}>${n}</option>`).join('')+'</select></label><label>Início<input type="date" name="start" value="'+esc(s?.start)+'"></label><label>Fim<input type="date" name="end" value="'+esc(s?.end)+'"></label><p>Fuso horário de Mato Grosso. Após o período, volta o tema do calendário anual, se houver, ou o tema manual.</p>','Salvar agendamento');
 }
 function contactForm(){return form('contactForm','<h3>WhatsApp da empresa</h3><label>Número com DDI e DDD<input name="whatsapp" value="'+esc(config.whatsapp)+'" required></label>','Salvar contato');}
 function renderReviews(reviews){
@@ -242,7 +306,7 @@ function requestCards(req,admin=false){
    <label>Responsável<input name="assigned" value="${esc(r.assigned)}"></label>
    <label>Orientação para o cliente<textarea name="response">${esc(r.response)}</textarea></label>
    <p>Ao aguardar o cliente, informe na orientação o que ele precisa enviar.</p>`,'Salvar'):'';
-  return `<article class="tile">
+  return `<article class="tile"${admin?' data-request-kind="'+esc(r.kind)+'"':''}>
    <strong>GER-${String(r.id).padStart(6,'0')} • ${r.kind==='Cotacao'?'Cotação':esc(r.kind)} • ${esc(r.category)}</strong>
    ${admin?'<p>Cliente: '+esc(r.name)+'</p>':''}
    <p>${esc(r.description)}</p><p>Status: ${esc(status)}</p>
@@ -283,26 +347,25 @@ async function refresh(){
  if(!$('account')){renderReviews(await api('reviews'));return;}
  if(!me){showAccess();return;}
  const role=me.role==='admin'?'admin':'client';
+ const inactive=$(role==='admin'?'account':'adminAccount');
+ if(inactive)inactive.replaceChildren();
  const req=await api('requests');
- const welcome=`<div class="dashboard-welcome"><div><p class="eyebrow">MINHA CONTA</p><h3>Olá, ${esc(me.name)}!</h3><p>Selecione uma opção no menu.</p></div></div>`;
- let body='';
+ const welcome=`<div class="dashboard-welcome"><div><h3>Olá, ${esc(me.name)}!</h3></div></div>`;
+ let body='', adminClients=[];
  if(role==='admin'){
    const [clients,reviews]=await Promise.all([api('clients'),api('reviews')]);
+   adminClients=clients;
    adminTab=adminFromHash()||adminTab;
    const quotes=req.filter(x=>x.kind==='Cotacao'),assists=req.filter(x=>x.kind==='Assistencia');
    body+=panel('painel','<h3>Visão geral</h3><div class="grid">'+[['Clientes',clients.length],['Cotações',quotes.length],['Assistências',assists.length],['Avaliações',reviews.length]].map(([n,v])=>`<div class="tile"><p>${n}</p><h2>${v}</h2></div>`) .join('')+'</div>'+dashboardMetrics(req,reviews));
    body+=panel('clientes','<h3>Clientes cadastrados</h3>'+(clients.map(c=>`<article class="tile"><strong>${esc(c.name)}</strong><p>${esc(c.email)}</p></article>`).join('')||'<p>Nenhum cliente cadastrado.</p>'));
-   body+=panel('cotacoes','<h3>Cotações</h3>'+requestCards(quotes,true));
-   body+=panel('assistencias','<h3>Assistências</h3>'+requestCards(assists,true));
+   body+=panel('solicitacoes','<h3>Solicitações de clientes</h3><label>Filtrar por tipo<select id="requestKindFilter"><option value="">Todas</option><option value="Cotacao">Cotações</option><option value="Assistencia">Assistências</option></select></label><div id="adminRequestRows">'+(req.length?requestCards(req,true):'')+'</div><p id="adminRequestsEmpty" hidden>Nenhuma solicitação encontrada.</p>');
    body+=panel('moderacao','<h3>Moderar avaliações</h3>'+(reviews.map(r=>`<div class="tile"><strong>${esc(r.name)} — ${r.rating}/5</strong><p>${esc(r.comment)}</p><button type="button" data-review="${r.id}" data-approved="${!r.approved}">${r.approved?'Ocultar':'Aprovar'}</button></div>`).join('')||'<p>Nenhuma avaliação.</p>'));
-   body+=panel('temas',form('themeForm',`<h3>Personalização do site</h3><label>Tema visual<select name="theme" id="themeSelect">${Object.entries(names).map(([k,n])=>`<option value="${k}" ${k===config.baseTheme?'selected':''}>${n}</option>`).join('')}</select></label><p>Selecione para visualizar. Salve para publicar.</p>`,'Salvar tema')+'<button type="button" id="cancelPreview">Cancelar prévia</button>'+intensityForm());
-   body+=panel('agendamento',scheduleForm());
    body+=panel('contato',contactForm());
    body+=panel('administradores',form('newAdmin','<h3>Cadastrar administrador autorizado</h3>'+field('name','text','Nome')+field('email','email','E-mail')+field('password','password','Senha (mínimo 12 caracteres)'),'Cadastrar administrador'));
  }else{
    clientTab=tabFromHash()||clientTab;
-   body+=panel('solicitacoes',form('request','<h3>Nova solicitação</h3><label>Tipo<select name="kind"><option value="Cotacao">Cotação</option><option value="Assistencia">Assistência</option></select></label><label>Categoria<select name="category">'+options(categories)+'</select></label><label>Descrição<textarea name="description" required></textarea></label>','Enviar solicitação'));
-   body+=panel('avaliar',form('review','<h3>Avaliar atendimento</h3><label>Nota<select name="rating">'+options([5,4,3,2,1])+'</select></label><label>Comentário<textarea name="comment" maxlength="2000" required></textarea></label><p class="review-disclosure">Após aprovação, sua nota, comentário e primeiro nome serão publicados. Não inclua dados pessoais, documentos ou informações de apólices.</p><label class="check"><input type="checkbox" name="publicConsent" required> Concordo com a publicação da avaliação.</label>','Enviar avaliação'));
+   body+=panel('solicitacoes',requestEditor());
    body+=panel('protocolos',`<h3>Meus protocolos</h3>
     <div id="quoteConfirmation" class="quote-confirmation" tabindex="-1" hidden>
      <p role="status"></p>
@@ -311,15 +374,18 @@ async function refresh(){
  }
  const host=$(role==='admin'?'adminAccount':'account');
  const active=role==='admin'?adminTab:clientTab;
- body+=await extraPanels(role,req);
+ const openGroups=role==='admin'?['singleThemeSchedule','yearThemeSchedule','carouselEditor','institutionalEditor'].map(id=>[id,$(id)?.open]):[];
+ body+=await extraPanels(role,req,adminClients);
  body+=await morePanels(role,req); 
  host.innerHTML=welcome+'<div class="dashboard-layout">'+tabMenu(role==='admin'?adminTabs:clientTabs,role,active)+'<div class="dashboard-content">'+body+'</div></div>';
  host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.onclick=()=>{message('');if(role==='admin'&&adminTab==='temas'&&b.dataset.dashboardTab!=='temas')paint(config.theme);selectDashboard(role,b.dataset.dashboardTab,true);});
+ for(const [id,open] of openGroups)if(open!==undefined&&$(id))$(id).open=open;
  selectDashboard(role,active);
  const search=$('dashboardSearch');if(search)search.oninput=()=>host.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.hidden=!b.textContent.toLocaleLowerCase('pt-BR').includes(search.value.toLocaleLowerCase('pt-BR')));
  wireExtraPanels(role);
  wireMorePanels(role);
  if(role==='admin'){
+   if($('requestKindFilter'))$('requestKindFilter').onchange=()=>{const key=$('requestKindFilter').value;history.replaceState(null,'','#'+(key==='Cotacao'?'cotacoes':key==='Assistencia'?'assistencias':'solicitacoes'));filterAdminRequests();};
    bind('newAdmin',async d=>{await api('admins','POST',d);$('newAdmin').reset();message('Administrador cadastrado.');});
    bind('themeForm',async d=>{await api('theme','PATCH',d);await loadConfig();message('Tema publicado.');});
    $('themeSelect').onchange=e=>{paint(e.target.value);message('Prévia do tema. Clique em Salvar tema para publicar.');};
@@ -336,10 +402,20 @@ async function refresh(){
     selectClientTab('chat',true);
     protocol.focus();
    });
+   if($('requestKind'))$('requestKind').onchange=updateRequestKind;
+   updateRequestKind();
+   applyServiceSelection();
+   if($('policyRenewalFilter'))$('policyRenewalFilter').onchange=()=>{history.replaceState(null,'',$('policyRenewalFilter').checked?'#renovacoes':'#apolices');filterClientPolicies();};
    bind('request',d=>submitCustomerRequest(
-    d, $('request'), d.kind==='Cotacao'?'Cotação enviada':'Solicitação registrada'
+    {kind:d.kind,category:d.category,description:d.description+(d.kind==='Cotacao'?' | Prazo: '+d.urgency:'')},
+    $('request'), d.kind==='Cotacao'?'Cotação enviada':'Solicitação registrada'
    ));
-   bind('review',async d=>{await writeReview('reviews','POST',{...d,rating:Number(d.rating)});$('review').reset();message('Avaliação enviada. Ela aparecerá no site após a aprovação da equipe.');});
+   bind('review',async d=>{
+    await writeReview('reviews','POST',{...d,rating:Number(d.rating)});
+    $('review').reset();
+    try{await refresh();}catch{message('Avaliação enviada. Atualize a página para consultar o histórico.');return;}
+    message('Avaliação enviada. Ela aparecerá no site após a aprovação da equipe.');
+   });
  }
 }
 function showGoogleNotice(){

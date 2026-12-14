@@ -203,7 +203,6 @@
 
   function focusChat() {
     if (location.hash !== '#minhas-duvidas') return;
-    if (!get('assistantPanel').hidden) get('closeAssistant').click();
     get('helpChatTitle').focus();
   }
   window.addEventListener('hashchange', focusChat);
