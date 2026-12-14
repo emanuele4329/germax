@@ -10,7 +10,6 @@
   const profiles = {
     auto: {
       name: 'Seguro de veículo',
-      intro: 'Compare modalidades de proteção para o veículo e as situações da sua rotina.',
       questions: [
         question('vehicle', 'Seu veículo', 'Qual veículo você usa?', [
           option('Carro de passeio', 'Opções para automóvel de uso pessoal.'),
@@ -20,7 +19,7 @@
         ]),
         question('use', 'Sua rotina', 'Como você usa o veículo com mais frequência?', [
           option('Deslocamentos do dia a dia', 'Informe o uso habitual para ajustar a cotação.'),
-          option('Viagens e rodovias', 'Alcance da assistência, guincho e atendimento fora da cidade.'),
+          option('Viagens e rodovias', 'Condições para circulação e atendimento em outras regiões.'),
           option('Trabalho, entregas ou transporte', 'Condições para uso profissional ou comercial.'),
           option('Uso eventual ou fins de semana', 'Alternativas considerando a frequência de utilização.'),
         ]),
@@ -37,7 +36,6 @@
     },
     residencial: {
       name: 'Seguro residencial',
-      intro: 'Explore alternativas para proteger o imóvel, os bens e as necessidades do seu lar.',
       questions: [
         question('home', 'Seu imóvel', 'Como é o imóvel que você quer proteger?', [
           option('Casa própria', 'Proteção do imóvel e dos bens conforme o contrato.'),
@@ -63,13 +61,12 @@
     },
     vida: {
       name: 'Seguro de vida',
-      intro: 'Conheça possibilidades de proteção financeira para você e para quem depende da sua renda.',
       questions: [
-        question('family', 'Seu momento de vida', 'Quem você quer ajudar a proteger financeiramente?', [
-          option('Minha família ou pessoas que dependem de mim', 'Converse sobre beneficiários e necessidades da família.'),
-          option('Eu mesmo, em caso de imprevisto', 'Explore coberturas voltadas à própria pessoa segurada.'),
-          option('Eu e minha família', 'Compare proteção pessoal e dos beneficiários.'),
-          option('Ainda estou planejando', 'Entenda os objetivos e tipos de cobertura antes de escolher.'),
+        question('family', 'Sua realidade familiar', 'Quem depende da sua renda atualmente?', [
+          option('Apenas eu', 'Explore coberturas voltadas à própria pessoa segurada.'),
+          option('Uma ou mais pessoas da minha família', 'Converse sobre beneficiários e despesas familiares.'),
+          option('Divido despesas com outras pessoas', 'Considere os compromissos financeiros compartilhados.'),
+          option('Prefiro não informar'),
         ]),
         question('income', 'Sua rotina', 'Qual cenário você gostaria de preparar melhor?', [
           option('Contas da casa e despesas essenciais', 'Considere as despesas que precisam de continuidade.'),
@@ -88,7 +85,6 @@
     },
     saude: {
       name: 'Plano ou seguro saúde',
-      intro: 'Compare alternativas de acesso a serviços de saúde e confirme a disponibilidade com a equipe.',
       questions: [
         question('group', 'Quem vai utilizar', 'Para quem você está buscando opções?', [
           option('Somente para mim', 'Modalidades individuais, se disponíveis.'),
@@ -114,7 +110,6 @@
     },
     empresarial: {
       name: 'Seguro empresarial',
-      intro: 'Explore formas de proteger o negócio, seus bens e a continuidade da operação.',
       questions: [
         question('business', 'Seu negócio', 'Qual tipo de atividade você exerce?', [
           option('Loja, comércio ou restaurante', 'Riscos relacionados ao ponto comercial e atendimento ao público.'),
@@ -142,7 +137,6 @@
     },
     rural: {
       name: 'Seguro rural',
-      intro: 'Conheça categorias de proteção compatíveis com a sua atividade no campo.',
       questions: [
         question('activity', 'Sua atividade rural', 'Qual é sua principal atividade no campo?', [
           option('Agricultura e lavoura', 'Modalidades relacionadas à produção agrícola e à cultura cultivada.'),
@@ -168,7 +162,6 @@
     },
     futuro: {
       name: 'Previdência complementar',
-      intro: 'Explore o planejamento financeiro de longo prazo e compare as condições disponíveis.',
       questions: [
         question('goal', 'Seus objetivos', 'O que você quer realizar no futuro?', [
           option('Complementar minha renda na aposentadoria', 'Objetivo de renda futura e formas de recebimento.'),
@@ -220,7 +213,6 @@
       option('Sim, quero complementar o que já tenho', 'Verifique limites e eventuais lacunas da proteção atual.'),
       option('Não tenho certeza', 'A equipe pode ajudar a identificar o que você já possui.'),
     ]),
-
   ];
 
   const get = id => document.getElementById(id);
@@ -234,25 +226,23 @@
   const submit = quiz.querySelector('button[type="submit"]');
   const answerSummary = get('quizAnswerSummary');
   const whatsapp = get('quizWhatsApp');
+  const extraOptions = get('quizExtraOptions');
+  const extraPanel = get('quizExtra');
   const answers = Object.create(null);
   let index = 0;
   let message = '';
+  let baseMessage = [];
 
   const activeKey = () => categories[answers.priority?.[0] === 7
     ? answers.discover?.[0] : answers.priority?.[0]];
   const activeProfile = () => profiles[activeKey()];
-  function additionalQuestion() {
-    return question('additional', 'Outras necessidades', 'Quer conhecer também outras formas de proteção?', [
-      ...categories.filter(key => key !== activeKey()).map(key => option(profiles[key].name)),
-      option('Não, apenas a proteção escolhida'),
-    ], true);
-  }
+  const extraCategories = () => categories.filter(key => key !== activeKey());
   function steps() {
     const profile = activeProfile();
     return [start, ...(answers.priority?.[0] === 7 ? [discover] : []),
-      ...(profile?.questions || []), ...shared, ...(profile ? [additionalQuestion()] : [])];
+      ...(profile?.questions || []), ...shared];
   }
-  const total = () => answers.priority?.[0] === 7 ? 7 : 6;
+  const total = () => answers.priority?.[0] === 7 ? 6 : 5;
   const element = (tag, content, className) => {
     const node = document.createElement(tag);
     if (content) node.textContent = content;
@@ -266,11 +256,11 @@
     results.hidden = true;
     error.hidden = true;
     get('quizStep').textContent = `Etapa ${index + 1} de ${total()}`;
-    get('quizStage').textContent = current.stage;
     get('quizProgress').max = total();
     get('quizProgress').value = index + 1;
     prompt.textContent = current.prompt;
-    hint.textContent = current.multiple ? 'Marque todas as opções que fazem sentido para você.' : 'Escolha uma opção para continuar.';
+    hint.hidden = !current.multiple;
+    hint.textContent = current.multiple ? 'Marque todas as opções que fazem sentido para você.' : '';
     choices.replaceChildren();
     current.options.forEach((item, i) => {
       const label = element('label', '', 'quiz-choice');
@@ -301,7 +291,7 @@
     if (!current.multiple || !event.target.checked) return;
     const last = current.options.length - 1;
     // A resposta de indecisão é exclusiva das prioridades específicas.
-    if (current.options[last].label !== 'Ainda não sei' && current.id !== 'additional') return;
+    if (current.options[last].label !== 'Ainda não sei') return;
     for (const input of choices.querySelectorAll('input')) {
       if (input !== event.target && (Number(event.target.value) === last || Number(input.value) === last)) {
         input.checked = false;
@@ -324,6 +314,30 @@
     whatsapp.href = url.href;
   }
 
+  function refreshMessage() {
+    const added = (answers.additional || []).map(key => profiles[key].name);
+    message = [...baseMessage, ...(added.length ? ['Outras proteções de interesse: ' + added.join('; ')] : [])].join('\n');
+    updateWhatsApp();
+  }
+
+  function renderExtras() {
+    extraPanel.open = Boolean(answers.additional?.length);
+    extraOptions.replaceChildren();
+    for (const key of extraCategories()) {
+      const label = element('label', '', 'quiz-choice');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = key;
+      input.checked = Boolean(answers.additional?.includes(key));
+      label.append(input, element('span', profiles[key].name, 'quiz-choice-copy'));
+      extraOptions.append(label);
+    }
+  }
+  extraOptions.addEventListener('change', () => {
+    answers.additional = Array.from(extraOptions.querySelectorAll('input:checked'), input => input.value);
+    refreshMessage();
+  });
+
   function finish() {
     const profile = activeProfile();
     if (!profile) return;
@@ -332,34 +346,29 @@
     resultList.replaceChildren();
     answerSummary.replaceChildren();
     const main = element('article', '', 'tile quiz-result-card');
-    main.append(element('p', 'Categoria para conhecer', 'quiz-result-label'),
-      element('h4', name), element('p', profile.intro),
-      element('h5', 'Pontos para conversar com a corretora'));
+    main.append(element('h4', name), element('h5', 'Pontos para conversar com a corretora'));
     const list = element('ul', '', 'quiz-points');
     const summaryLines = [];
-    const extra = additionalQuestion();
-    const complementary = answers.additional.filter(i => i < extra.options.length - 1).map(i => extra.options[i].label);
+    const points = new Set();
     for (const q of steps()) {
       const options = answers[q.id].map(i => q.options[i]);
       const response = options.map(o => o.label).join('; ');
       answerSummary.append(element('dt', q.prompt), element('dd', response));
-      summaryLines.push(`${q.prompt} ${response}`);
-      for (const o of options) if (o.point) list.append(element('li', o.point));
+      // A categoria já informa a escolha inicial e o tipo de veículo.
+      if (['priority', 'discover', 'vehicle'].includes(q.id)) continue;
+      summaryLines.push(`${q.stage}: ${response}`);
+      for (const o of options) if (o.point) points.add(o.point);
     }
+    for (const point of points) list.append(element('li', point));
     main.append(list);
     resultList.append(main);
-    if (complementary.length) {
-      const related = element('article', '', 'tile');
-      related.append(element('h4', 'Outras opções que você escolheu'),
-        element('p', 'Vale conversar também sobre: ' + complementary.join('; ') + '.'));
-      resultList.append(related);
-    }
-    message = [
-      'Olá, GERMAX! Fiz o quiz do site e gostaria de conversar sobre meu perfil de proteção.',
-      `Categoria para conhecer: ${name}`,
+    baseMessage = [
+      'Olá, GERMAX! Fiz o quiz do site e gostaria de conhecer as opções.',
+      `Categoria: ${name}`,
       ...summaryLines,
-    ].join('\n');
-    updateWhatsApp();
+    ];
+    renderExtras();
+    refreshMessage();
     questions.hidden = true;
     results.hidden = false;
     get('quizResultHeading').focus();
@@ -387,6 +396,9 @@
     for (const key of Object.keys(answers)) delete answers[key];
     index = 0;
     message = '';
+    baseMessage = [];
+    extraOptions.replaceChildren();
+    extraPanel.open = false;
     whatsapp.removeAttribute('href');
     answerSummary.replaceChildren();
     get('quizResultList').replaceChildren();
